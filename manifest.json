@@ -1,5 +1,5 @@
 {
-  "name": "RuangTenang — Tracking Emosi & Obat",
+  "name": "RuangTenang",
   "short_name": "RuangTenang",
   "description": "Aplikasi pendamping harian untuk tracking emosi berbasis Feeling Wheel (Spesifik ke Inti), jadwal obat & efek samping, dan saran aktivitas adaptif.",
   "start_url": "./",
@@ -20,6 +20,60 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Check-in Emosi",
+      "short_name": "Emosi",
+      "description": "Catat perasaan lewat Roda Emosi (Spesifik ke Inti)",
+      "url": "./#checkin",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Jadwal Obat",
+      "short_name": "Obat",
+      "description": "Cek jadwal minum obat dan catat efek samping",
+      "url": "./#meds",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Saran Aktivitas",
+      "short_name": "Aktivitas",
+      "description": "Lihat ide aktivitas di rumah atau keluar rumah",
+      "url": "./#activities",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Laporan Dokter",
+      "short_name": "Laporan",
+      "description": "Ringkasan 1–30 hari siap dibacakan ke psikiater",
+      "url": "./#report",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }

@@ -230,29 +230,37 @@
   <!-- Main Area -->
   <div class="flex-1 flex flex-col min-w-0 pb-24 lg:pb-6">
     <!-- Top Bar -->
-    <header class="sticky top-0 z-20 bg-[#F6F2E9] border-b border-black/5 px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="lg:hidden w-8 h-8 rounded-xl bg-[#141414] text-[#F6DA6E] flex items-center justify-center shrink-0">
-          <i data-lucide="heart-handshake" class="w-4 h-4"></i>
+    <header class="sticky top-0 z-20 bg-[#F6F2E9] border-b border-black/5 px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="lg:hidden w-8 h-8 rounded-xl bg-[#141414] text-[#F6DA6E] flex items-center justify-center shrink-0">
+            <i data-lucide="heart-handshake" class="w-4 h-4"></i>
+          </div>
+          <span class="lg:hidden text-sm font-extrabold tracking-tight text-[#141414]">ruangtenang</span>
+          <div class="hidden lg:block">
+            <h1 id="page-title-desk" class="text-2xl font-extrabold tracking-tight">Halo, semoga harimu tenang</h1>
+            <p id="page-subtitle-desk" class="text-xs text-[#66635B]">Data tersimpan lokal di perangkatmu</p>
+          </div>
         </div>
-        <div class="min-w-0">
-          <h1 id="page-title" class="text-lg sm:text-2xl font-extrabold tracking-tight truncate">Halo, semoga harimu tenang</h1>
-          <p id="page-subtitle" class="text-xs text-[#66635B] truncate">Data tersimpan lokal di perangkatmu</p>
+
+        <div class="flex items-center gap-1.5 shrink-0 no-print">
+          <button id="btn-toggle-quiet" class="pill-btn px-2.5 py-2 text-xs bg-white border border-black/10 text-[#141414] flex items-center gap-1.5 hover:bg-[#ECE7DB]" title="Mode Tenang / Aktif">
+            <i data-lucide="bell" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline" id="quiet-label">Mode Aktif</span>
+          </button>
+          <button id="btn-mobile-settings" data-view="settings" class="lg:hidden pill-btn p-2 bg-white border border-black/10 text-[#141414] flex items-center justify-center hover:bg-[#ECE7DB]" aria-label="Pengaturan" title="Pengaturan">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+          </button>
+          <button id="btn-quick-checkin" class="pill-btn px-3.5 py-2 text-xs bg-[#141414] text-white flex items-center gap-1.5 hover:bg-[#2E2E2B]">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>Check-in</span>
+          </button>
         </div>
       </div>
-
-      <div class="flex items-center gap-2 shrink-0 no-print">
-        <button id="btn-toggle-quiet" class="pill-btn px-2.5 py-2 text-xs bg-white border border-black/10 text-[#141414] flex items-center gap-1.5 hover:bg-[#ECE7DB]" title="Mode Tenang / Aktif">
-          <i data-lucide="bell" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline" id="quiet-label">Mode Aktif</span>
-        </button>
-        <button id="btn-mobile-settings" data-view="settings" class="lg:hidden pill-btn p-2 bg-white border border-black/10 text-[#141414] flex items-center justify-center hover:bg-[#ECE7DB]" aria-label="Pengaturan" title="Pengaturan">
-          <i data-lucide="settings" class="w-4 h-4"></i>
-        </button>
-        <button id="btn-quick-checkin" class="pill-btn px-3.5 py-2 text-xs bg-[#141414] text-white flex items-center gap-1.5 hover:bg-[#2E2E2B]">
-          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-          <span>Check-in</span>
-        </button>
+      <!-- Full-width readable title & subtitle on mobile (never truncated) -->
+      <div class="lg:hidden mt-2 pt-2 border-t border-black/5">
+        <h1 id="page-title" class="text-base font-extrabold tracking-tight leading-snug">Halo, semoga harimu tenang</h1>
+        <p id="page-subtitle" class="text-xs text-[#66635B] leading-snug mt-0.5">Data tersimpan lokal di perangkatmu</p>
       </div>
     </header>
 
@@ -446,14 +454,7 @@
               <button id="btn-reset-wheel" class="pill-btn px-3 py-1.5 text-xs bg-[#ECE7DB] text-[#141414] hover:bg-[#DFD8C8]">Ulang Pilihan</button>
             </div>
 
-            <!-- Breadcrumb Progress -->
-            <div class="flex flex-wrap items-center gap-2 mb-6 text-xs">
-              <span id="step-pill-1" class="px-3 py-1.5 rounded-full bg-[#141414] text-white font-semibold">1. Spesifik</span>
-              <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-[#9A9891]"></i>
-              <span id="step-pill-2" class="px-3 py-1.5 rounded-full bg-[#ECE7DB] text-[#66635B] font-semibold">2. Menengah</span>
-              <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-[#9A9891]"></i>
-              <span id="step-pill-3" class="px-3 py-1.5 rounded-full bg-[#ECE7DB] text-[#66635B] font-semibold">3. Emosi Inti</span>
-            </div>
+
 
             <!-- Selected Summary Strip -->
             <div id="wheel-selection-strip" class="hidden mb-5 p-3.5 rounded-2xl bg-[#F6F2E9] flex flex-wrap items-center justify-between gap-2">
@@ -531,7 +532,11 @@
 
             <div>
               <div class="text-sm font-bold mb-2">Tag Konteks (boleh pilih lebih dari satu)</div>
-              <div id="context-tags-grid" class="flex flex-wrap gap-2"></div>
+              <div id="context-tags-grid" class="flex flex-wrap gap-2 mb-2.5"></div>
+              <div class="flex gap-2">
+                <input id="input-new-context" type="text" maxlength="32" placeholder="Tambah tag konteks sendiri (mis. habis kopi, macet)..." class="flex-1 px-3.5 py-2 rounded-2xl border border-black/15 bg-[#F6F2E9] text-xs focus:outline-none focus:border-[#141414]" />
+                <button type="button" id="btn-add-context" class="pill-btn px-4 py-2 bg-[#F6DA6E] text-[#141414] text-xs shrink-0">+ Tambah</button>
+              </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -1088,7 +1093,8 @@
           }
         ],
         sideEffects: [],
-        completedActivities: []
+        completedActivities: [],
+        customContexts: []
       };
     }
 
@@ -1218,8 +1224,26 @@
       }
 
       const [t, sub] = VIEW_TITLES[safeView] || VIEW_TITLES.dashboard;
-      document.getElementById('page-title').textContent = t;
-      document.getElementById('page-subtitle').textContent = sub;
+      var pt = document.getElementById('page-title');
+      var ps = document.getElementById('page-subtitle');
+      var ptd = document.getElementById('page-title-desk');
+      var psd = document.getElementById('page-subtitle-desk');
+      if (pt) pt.textContent = t;
+      if (ps) ps.textContent = sub;
+      if (ptd) ptd.textContent = t;
+      if (psd) psd.textContent = sub;
+
+      // Keep URL hash in sync (wrapped safely for older browsers)
+      try {
+        var desiredHash = safeView === 'dashboard' ? '' : '#' + safeView;
+        if (window.location.hash !== desiredHash) {
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState(null, '', window.location.pathname + window.location.search + desiredHash);
+          } else if (desiredHash) {
+            window.location.hash = desiredHash;
+          }
+        }
+      } catch (e) {}
 
       // Always reset scroll position so shorter views never look blank on mobile
       window.scrollTo(0, 0);
@@ -1508,7 +1532,7 @@
           time: m.time,
           type: 'med',
           title: m.name,
-          sub: log && log.status === 'diminum' ? 'Sudah diminum ✓' : (log && log.status === 'terlewat' ? 'Terlewat' : 'Belum diminum'),
+          sub: log && log.status === 'diminum' ? ('Diminum pukul ' + (log.loggedAt || m.time) + ' ✓') : (log && log.status === 'terlewat' ? 'Terlewat' : 'Jadwal belum diminum'),
           color: '#AAB870',
           icon: 'pill'
         });
@@ -1611,15 +1635,32 @@
         });
       }
 
+      if (!Array.isArray(state.customContexts)) state.customContexts = [];
       const ct = document.getElementById('context-tags-grid');
-      ct.innerHTML = CONTEXT_TAGS.map(tag => `
-        <button type="button" class="ctx-tag pill-btn px-3 py-1.5 text-xs border ${selContexts.has(tag) ? 'bg-[#141414] text-white border-[#141414]' : 'bg-[#F6F2E9] text-[#141414] border-black/10'}" data-tag="${tag}">${tag}</button>
-      `).join('');
-      ct.querySelectorAll('.ctx-tag').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const t = btn.dataset.tag;
+      const allTags = CONTEXT_TAGS.concat(state.customContexts);
+      ct.innerHTML = allTags.map(function(tag) {
+        var isCustom = state.customContexts.indexOf(tag) >= 0;
+        var active = selContexts.has(tag);
+        var cls = active ? 'bg-[#141414] text-white border-[#141414]' : 'bg-[#F6F2E9] text-[#141414] border-black/10';
+        var rm = isCustom ? ' <span data-del-ctx="' + tag.replace(/"/g, '&quot;') + '" class="ml-1 opacity-75 font-bold">×</span>' : '';
+        return '<button type="button" class="ctx-tag pill-btn px-3 py-1.5 text-xs border ' + cls + '" data-tag="' + tag.replace(/"/g, '&quot;') + '">' + tag + rm + '</button>';
+      }).join('');
+      ct.querySelectorAll('[data-del-ctx]').forEach(function(sp) {
+        sp.addEventListener('click', function(ev) {
+          ev.stopPropagation();
+          var targetTag = sp.getAttribute('data-del-ctx');
+          state.customContexts = state.customContexts.filter(function(x){ return x !== targetTag; });
+          selContexts.delete(targetTag);
+          saveState();
+          renderWheelStep1();
+          showToast('Tag dihapus');
+        });
+      });
+      ct.querySelectorAll('.ctx-tag').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var t = btn.getAttribute('data-tag');
           if (selContexts.has(t)) selContexts.delete(t); else selContexts.add(t);
-          btn.className = `ctx-tag pill-btn px-3 py-1.5 text-xs border ${selContexts.has(t) ? 'bg-[#141414] text-white border-[#141414]' : 'bg-[#F6F2E9] text-[#141414] border-black/10'}`;
+          renderWheelStep1();
         });
       });
     }
@@ -1700,18 +1741,17 @@
       strip.classList.remove('hidden');
       document.getElementById('sel-path-text').textContent = [selLeaf, mid ? mid.label : '', core ? core.label : ''].filter(Boolean).join(' → ');
 
-      document.getElementById('step-pill-1').className = selLeaf ? 'px-3 py-1.5 rounded-full bg-[#141414] text-white font-semibold' : 'px-3 py-1.5 rounded-full bg-[#F6DA6E] text-[#141414] font-semibold';
-      document.getElementById('step-pill-2').className = selMid ? 'px-3 py-1.5 rounded-full bg-[#141414] text-white font-semibold' : 'px-3 py-1.5 rounded-full bg-[#F6DA6E] text-[#141414] font-semibold';
-      document.getElementById('step-pill-3').className = selCore ? 'px-3 py-1.5 rounded-full bg-[#141414] text-white font-semibold' : 'px-3 py-1.5 rounded-full bg-[#ECE7DB] text-[#66635B] font-semibold';
+
     }
 
     // =========================================================================
     // 7. MEDICATIONS & SIDE EFFECTS VIEW
     // =========================================================================
-    function toggleMedTaken(medId, dateIso, explicitStatus) {
+    function toggleMedTaken(medId, dateIso, explicitStatus, customTime) {
       const existingIdx = state.medLogs.findIndex(l => l.medId === medId && l.date === dateIso);
       const med = state.medications.find(m => m.id === medId);
       const newStatus = explicitStatus || (existingIdx >= 0 && state.medLogs[existingIdx].status === 'diminum' ? 'belum' : 'diminum');
+      const takenTime = customTime || nowTimeStr();
 
       if (existingIdx >= 0) {
         const oldStatus = state.medLogs[existingIdx].status;
@@ -1720,15 +1760,15 @@
           if (oldStatus === 'diminum' && newStatus !== 'diminum') med.stock = Number(med.stock) + 1;
         }
         state.medLogs[existingIdx].status = newStatus;
-        state.medLogs[existingIdx].loggedAt = nowTimeStr();
+        state.medLogs[existingIdx].loggedAt = takenTime;
       } else {
         if (med && newStatus === 'diminum') med.stock = Math.max(0, Number(med.stock) - 1);
-        state.medLogs.push({ id: 'ml_' + Date.now(), medId, date: dateIso, status: newStatus, loggedAt: nowTimeStr() });
+        state.medLogs.push({ id: 'ml_' + Date.now(), medId: medId, date: dateIso, status: newStatus, loggedAt: takenTime });
       }
       saveState();
       if (currentView === 'dashboard') renderDashboard();
       if (currentView === 'meds') renderMedsView();
-      showToast(newStatus === 'diminum' ? 'Obat tercatat sudah diminum ✓' : (newStatus === 'terlewat' ? 'Ditandai terlewat' : 'Status direset'));
+      showToast(newStatus === 'diminum' ? 'Obat diminum pukul ' + takenTime + ' ✓' : (newStatus === 'terlewat' ? 'Ditandai terlewat' : 'Status direset'));
     }
 
     function renderMedsView() {
@@ -1756,10 +1796,15 @@
                   <button data-del-med="${m.id}" class="p-1.5 rounded-full hover:bg-[#FDE4E1] text-[#B43825]" title="Hapus"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                 </div>
               </div>
-              <div class="flex items-center justify-between text-xs">
-                <span class="px-3 py-1 rounded-full bg-[#F6F2E9] font-bold">⏰ ${m.time}</span>
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="px-3 py-1 rounded-full bg-[#F6F2E9] font-bold">Jadwal ${m.time}</span>
                 <span class="px-3 py-1 rounded-full font-bold ${low ? 'bg-[#FDE4E1] text-[#8F2A1A]' : 'bg-[#E1F1EB] text-[#1C3B2F]'}">Sisa stok: ${m.stock}${low ? ' (Menipis)' : ''}</span>
               </div>
+              <div class="flex items-center justify-between gap-2 bg-[#F6F2E9] rounded-2xl px-3 py-2">
+                <label class="text-[11px] font-semibold text-[#66635B]">Jam minum aktual:</label>
+                <input type="time" data-med-time-input="${m.id}" value="${log && log.loggedAt ? log.loggedAt : nowTimeStr()}" class="px-2.5 py-1 rounded-xl border border-black/15 bg-white text-xs font-bold" />
+              </div>
+              ${status === 'diminum' && log && log.loggedAt ? `<div class="text-[11px] font-semibold text-[#1C3B2F] bg-[#E1F1EB] px-3 py-1.5 rounded-xl">Tercatat diminum pukul <strong>${log.loggedAt}</strong> ✓</div>` : ''}
               <div class="flex gap-2">
                 <button data-status-med="${m.id}" data-status="diminum" class="pill-btn flex-1 py-2 text-xs ${status === 'diminum' ? 'bg-[#141414] text-[#F6DA6E]' : 'bg-[#AAB870] text-[#141414]'}">Sudah Diminum</button>
                 <button data-status-med="${m.id}" data-status="terlewat" class="pill-btn px-3 py-2 text-xs ${status === 'terlewat' ? 'bg-[#B43825] text-white' : 'bg-[#ECE7DB] text-[#141414]'}">Terlewat</button>
@@ -1767,7 +1812,25 @@
             </div>`;
         }).join('');
 
-        grid.querySelectorAll('[data-status-med]').forEach(b => b.addEventListener('click', () => toggleMedTaken(b.dataset.statusMed, t, b.dataset.status)));
+        grid.querySelectorAll('[data-status-med]').forEach(function(b) {
+          b.addEventListener('click', function() {
+            var mid = b.getAttribute('data-status-med');
+            var inp = grid.querySelector('[data-med-time-input="' + mid + '"]');
+            toggleMedTaken(mid, t, b.getAttribute('data-status'), inp ? inp.value : nowTimeStr());
+          });
+        });
+        grid.querySelectorAll('[data-med-time-input]').forEach(function(inp) {
+          inp.addEventListener('change', function() {
+            var mid = inp.getAttribute('data-med-time-input');
+            var idx = state.medLogs.findIndex(function(l){ return l.medId === mid && l.date === t; });
+            if (idx >= 0) {
+              state.medLogs[idx].loggedAt = inp.value || nowTimeStr();
+              saveState();
+              renderMedsView();
+              showToast('Jam minum diperbarui ke ' + state.medLogs[idx].loggedAt);
+            }
+          });
+        });
         grid.querySelectorAll('[data-del-med]').forEach(b => b.addEventListener('click', () => {
           state.medications = state.medications.filter(x => x.id !== b.dataset.delMed);
           saveState(); renderMedsView(); showToast('Jadwal obat dihapus');
@@ -2181,6 +2244,27 @@
         saveState(); showToast(`Mantap! "${act.title}" tercatat selesai ✓`);
       });
 
+      // Custom context tag add
+      function addCustomContextTag() {
+        var inp = document.getElementById('input-new-context');
+        var val = String(inp.value || '').trim();
+        if (!val) { showToast('Tulis nama tag konteks dulu ya'); return; }
+        if (!Array.isArray(state.customContexts)) state.customContexts = [];
+        var exists = CONTEXT_TAGS.concat(state.customContexts).some(function(x){ return x.toLowerCase() === val.toLowerCase(); });
+        if (!exists) {
+          state.customContexts.push(val);
+        }
+        selContexts.add(val);
+        inp.value = '';
+        saveState();
+        renderWheelStep1();
+        showToast('Tag "' + val + '" ditambahkan ✓');
+      }
+      document.getElementById('btn-add-context').addEventListener('click', addCustomContextTag);
+      document.getElementById('input-new-context').addEventListener('keydown', function(ev) {
+        if (ev.key === 'Enter') { ev.preventDefault(); addCustomContextTag(); }
+      });
+
       // Wheel controls (Spesifik -> Menengah -> Inti)
       document.getElementById('wheel-search-input').addEventListener('input', e => {
         wheelSearch = e.target.value;
@@ -2489,7 +2573,11 @@
       'Satu langkah kecil tetap berarti. Kamu tidak sendirian.',
       'Tidak apa-apa kalau hari ini terasa berat. Istirahat juga bagian dari proses.',
       'Terima kasih sudah meluangkan waktu untuk merawat dirimu sendiri.',
-      'Hari yang pelan tetap hari yang berharga.'
+      'Hari yang pelan tetap hari yang berharga.',
+      'Kamu tidak harus kuat sepanjang waktu untuk tetap hebat.',
+      'Beri ruang sebentar untuk dirimu sendiri hari ini.',
+      'Progres kecil yang konsisten tetap membawamu maju.',
+      'Apa pun cuaca di hatimu sekarang, perlahan akan mereda.'
     ];
 
     function initSplashScreen() {
@@ -2497,8 +2585,11 @@
       const quoteEl = document.getElementById('splash-quote');
       if (!splash) return;
       if (quoteEl) {
-        const pick = SPLASH_QUOTES[Math.floor(Math.random() * SPLASH_QUOTES.length)];
-        quoteEl.textContent = pick;
+        var lastIdx = -1;
+        try { lastIdx = Number(localStorage.getItem('ruangtenang_last_quote')); } catch (e) {}
+        var idx = isNaN(lastIdx) ? 0 : (lastIdx + 1) % SPLASH_QUOTES.length;
+        try { localStorage.setItem('ruangtenang_last_quote', String(idx)); } catch (e) {}
+        quoteEl.textContent = SPLASH_QUOTES[idx];
       }
       const hide = () => {
         splash.classList.add('splash-hidden');
@@ -2517,7 +2608,21 @@
       if (state.settings.pin) {
         document.getElementById('pin-overlay').classList.remove('hidden');
       }
-      renderDashboard();
+      function getViewFromHash() {
+        var h = String(window.location.hash || '').replace(/^#/, '').toLowerCase();
+        if (h && VIEW_TITLES[h]) return h;
+        return null;
+      }
+      var initialHashView = getViewFromHash();
+      if (initialHashView && initialHashView !== 'dashboard') {
+        switchView(initialHashView);
+      } else {
+        renderDashboard();
+      }
+      window.addEventListener('hashchange', function() {
+        var hv = getViewFromHash() || 'dashboard';
+        if (hv !== currentView) switchView(hv);
+      });
       updateCountdown();
       setInterval(updateCountdown, 1000);
       if (window.lucide) lucide.createIcons();
