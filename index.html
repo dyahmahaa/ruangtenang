@@ -1,0 +1,2253 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RuangTenang — Tracking Emosi &amp; Pengingat Obat</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-cream: #F6F2E9;
+      --bg-card: #FFFFFF;
+      --sidebar: #141414;
+      --ink: #171717;
+      --muted: #66635B;
+      --butter: #F6DA6E;
+      --blush: #F4A9DF;
+      --sage: #AAB870;
+      --periwinkle: #9FB5EA;
+      --soft-sand: #ECE7DB;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--ink);
+      margin: 0;
+      overflow-x: hidden;
+    }
+    .bento-card {
+      border-radius: 24px;
+      border: 1px solid rgba(20, 20, 20, 0.06);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .bento-card:hover {
+      box-shadow: 0 8px 24px rgba(20, 20, 20, 0.05);
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #A8A6A0;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+    }
+    .nav-item:hover {
+      color: #FFFFFF;
+      background: rgba(255,255,255,0.08);
+    }
+    .nav-item.active {
+      color: #141414;
+      background: #F6F2E9;
+      font-weight: 600;
+    }
+    .pill-btn {
+      border-radius: 9999px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .wheel-chip {
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+      text-align: left;
+    }
+    .wheel-chip:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .wheel-chip.selected {
+      border-color: #141414;
+      box-shadow: 0 0 0 2px #FFFFFF inset;
+    }
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #CFC8B8; border-radius: 999px; }
+    .cal-day {
+      aspect-ratio: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.15s ease;
+    }
+    .cal-day:hover { background: #ECE7DB; }
+    .cal-day.today { background: #F4A9DF; color: #141414; font-weight: 700; }
+    .cal-day.selected { outline: 2px solid #141414; font-weight: 700; }
+    .cal-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 999px;
+      position: absolute;
+      bottom: 3px;
+    }
+    @media print {
+      aside, #mobile-nav, #toast-container, .no-print { display: none !important; }
+      body { background: #FFFFFF !important; }
+      main { padding: 0 !important; margin: 0 !important; max-width: 100% !important; }
+      .bento-card { box-shadow: none !important; border: 1px solid #DDD !important; break-inside: avoid; }
+    }
+  </style>
+  <meta name="theme-color" content="#141414" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="RuangTenang" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row">
+
+  <!-- Desktop Sidebar (Intelly Style) -->
+  <aside class="hidden lg:flex flex-col w-64 shrink-0 bg-[#141414] text-white p-5 justify-between sticky top-0 h-screen">
+    <div>
+      <div class="flex items-center gap-3 px-2 mb-8">
+        <div class="w-9 h-9 rounded-xl bg-[#F6DA6E] flex items-center justify-center text-[#141414]">
+          <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="font-extrabold text-lg tracking-tight leading-none">ruangtenang</div>
+          <div class="text-[11px] text-[#9A9891] mt-1">Emosi &amp; Obat Harian</div>
+        </div>
+      </div>
+
+      <div class="text-[11px] uppercase tracking-wider text-[#6D6B65] px-3 mb-2 font-semibold">Utama</div>
+      <nav class="space-y-1 mb-6">
+        <button class="nav-item active" data-view="dashboard"><i data-lucide="layout-grid" class="w-4 h-4"></i>Beranda</button>
+        <button class="nav-item" data-view="checkin"><i data-lucide="disc" class="w-4 h-4"></i>Roda Emosi</button>
+        <button class="nav-item" data-view="meds"><i data-lucide="pill" class="w-4 h-4"></i>Obat &amp; Efek</button>
+        <button class="nav-item" data-view="activities"><i data-lucide="sparkles" class="w-4 h-4"></i>Aktivitas</button>
+      </nav>
+
+      <div class="text-[11px] uppercase tracking-wider text-[#6D6B65] px-3 mb-2 font-semibold">Pendamping</div>
+      <nav class="space-y-1">
+        <button class="nav-item" data-view="report"><i data-lucide="file-text" class="w-4 h-4"></i>Laporan Dokter</button>
+        <button class="nav-item" data-view="settings"><i data-lucide="settings" class="w-4 h-4"></i>Pengaturan</button>
+      </nav>
+    </div>
+
+    <div class="bg-[#222220] rounded-2xl p-4 border border-white/10">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-semibold text-[#F6DA6E]">Check-in Berikutnya</span>
+        <span id="sidebar-quiet-badge" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-white">Tenang</span>
+      </div>
+      <div id="sidebar-countdown" class="text-xl font-bold tracking-tight">--:--</div>
+      <div id="sidebar-interval-label" class="text-[11px] text-[#9A9891] mt-0.5">Interval setiap 2 jam</div>
+      <button id="btn-sidebar-checkin" class="mt-3 w-full py-2 rounded-full bg-[#F6F2E9] text-[#141414] text-xs font-bold hover:bg-[#F6DA6E] transition-colors">
+        Catat Sekarang
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Area -->
+  <div class="flex-1 flex flex-col min-w-0 pb-24 lg:pb-6">
+    <!-- Top Bar -->
+    <header class="sticky top-0 z-20 bg-[#F6F2E9]/90 backdrop-blur border-b border-black/5 px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="lg:hidden w-8 h-8 rounded-xl bg-[#141414] text-[#F6DA6E] flex items-center justify-center shrink-0">
+          <i data-lucide="heart-handshake" class="w-4 h-4"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 id="page-title" class="text-lg sm:text-2xl font-extrabold tracking-tight truncate">Halo, semoga harimu tenang</h1>
+          <p id="page-subtitle" class="text-xs text-[#66635B] truncate">Data tersimpan lokal di perangkatmu</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0 no-print">
+        <button id="btn-toggle-quiet" class="pill-btn px-3 py-2 text-xs bg-white border border-black/10 text-[#141414] flex items-center gap-1.5 hover:bg-[#ECE7DB]">
+          <i data-lucide="bell" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline" id="quiet-label">Mode Aktif</span>
+        </button>
+        <button id="btn-quick-checkin" class="pill-btn px-4 py-2 text-xs bg-[#141414] text-white flex items-center gap-1.5 hover:bg-[#2E2E2B]">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span>Check-in</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- View Container -->
+    <main class="flex-1 px-4 sm:px-6 lg:px-8 py-6 max-w-[1440px] w-full mx-auto">
+
+      <!-- VIEW 1: DASHBOARD -->
+      <section id="view-dashboard" class="view-section">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+          <!-- Left Main Bento Column (8 cols) -->
+          <div class="xl:col-span-8 space-y-6">
+            <!-- Top Row: Yellow & Pink Bento Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+              <!-- Yellow Card: Emotion Summary -->
+              <div class="bento-card md:col-span-5 bg-[#F6DA6E] p-5 flex flex-col justify-between relative overflow-hidden">
+                <div class="flex items-start justify-between gap-2 relative z-10">
+                  <div>
+                    <div class="text-sm font-bold text-[#141414]">Emosi Hari Ini</div>
+                    <div id="dash-emotion-count" class="text-xs text-[#141414]/70 mt-0.5">0 check-in tercatat</div>
+                  </div>
+                  <button data-goto="checkin" class="w-8 h-8 rounded-full bg-[#141414] text-white flex items-center justify-center shrink-0 hover:scale-105 transition-transform" title="Catat emosi">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                  </button>
+                </div>
+
+                <div id="dash-latest-emotion" class="my-4 relative z-10">
+                  <div class="text-2xl font-extrabold tracking-tight">Belum ada</div>
+                  <div class="text-xs text-[#141414]/75 mt-1">Yuk mulai check-in 3-tap pertama hari ini.</div>
+                </div>
+
+                <div class="relative z-10">
+                  <div id="dash-emotion-bars" class="flex items-end gap-1.5 h-16"></div>
+                  <div class="text-[11px] text-[#141414]/70 mt-2 font-medium">Distribusi 6 emosi inti hari ini</div>
+                </div>
+              </div>
+
+              <!-- Pink Card: Mood Fluctuation Curve -->
+              <div class="bento-card md:col-span-7 bg-[#F4A9DF] p-5 flex flex-col justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <div>
+                    <div class="text-sm font-bold text-[#141414]">Fluktuasi Intensitas Mood</div>
+                    <div class="text-xs text-[#141414]/70">Pantauan per 1–2 jam (skala 1–5)</div>
+                  </div>
+                  <div class="flex items-center gap-3 text-center">
+                    <div>
+                      <div id="stat-avg-intensity" class="text-sm font-extrabold">-</div>
+                      <div class="text-[10px] uppercase tracking-wider text-[#141414]/65 font-semibold">Rata-rata</div>
+                    </div>
+                    <div>
+                      <div id="stat-min-intensity" class="text-sm font-extrabold">-</div>
+                      <div class="text-[10px] uppercase tracking-wider text-[#141414]/65 font-semibold">Terendah</div>
+                    </div>
+                    <div>
+                      <div id="stat-max-intensity" class="text-sm font-extrabold">-</div>
+                      <div class="text-[10px] uppercase tracking-wider text-[#141414]/65 font-semibold">Tertinggi</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="relative h-44 w-full">
+                  <canvas id="moodChart"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- Middle Row: Sage Green (Meds) & Periwinkle Blue (Activity Suggestion) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <!-- Sage Card: Medication Summary -->
+              <div class="bento-card bg-[#AAB870] p-5 flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <div>
+                    <div class="text-sm font-bold text-[#141414]">Jadwal Obat Hari Ini</div>
+                    <div class="text-xs text-[#141414]/75">Pastikan alarm HP aktif sebagai cadangan</div>
+                  </div>
+                  <button data-goto="meds" class="pill-btn px-3 py-1.5 bg-[#141414]/10 hover:bg-[#141414]/20 text-[11px] text-[#141414]">Atur</button>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 mb-4">
+                  <div class="bg-white/45 rounded-2xl p-2.5 text-center">
+                    <div id="med-stat-taken" class="text-lg font-extrabold">0</div>
+                    <div class="text-[10px] font-semibold uppercase tracking-wide text-[#141414]/70">Diminum</div>
+                  </div>
+                  <div class="bg-white/45 rounded-2xl p-2.5 text-center">
+                    <div id="med-stat-pending" class="text-lg font-extrabold">0</div>
+                    <div class="text-[10px] font-semibold uppercase tracking-wide text-[#141414]/70">Belum</div>
+                  </div>
+                  <div class="bg-white/45 rounded-2xl p-2.5 text-center">
+                    <div id="med-stat-low" class="text-lg font-extrabold">0</div>
+                    <div class="text-[10px] font-semibold uppercase tracking-wide text-[#141414]/70">Stok Menipis</div>
+                  </div>
+                </div>
+
+                <div id="dash-med-list" class="space-y-2"></div>
+              </div>
+
+              <!-- Periwinkle Card: Adaptive Activity Suggestion -->
+              <div class="bento-card bg-[#9FB5EA] p-5 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-3">
+                    <div>
+                      <div class="text-sm font-bold text-[#141414]">Saran Aktivitas</div>
+                      <div id="dash-act-reason" class="text-xs text-[#141414]/75">Menyesuaikan kondisi terakhirmu</div>
+                    </div>
+                    <div class="flex bg-white/45 rounded-full p-0.5 text-[11px] font-semibold">
+                      <button class="dash-loc-btn px-2.5 py-1 rounded-full bg-[#141414] text-white" data-loc="rumah">Di Rumah</button>
+                      <button class="dash-loc-btn px-2.5 py-1 rounded-full text-[#141414]" data-loc="luar">Keluar</button>
+                    </div>
+                  </div>
+
+                  <div id="dash-activity-card" class="bg-white/65 rounded-2xl p-4 mt-2">
+                    <!-- filled dynamically -->
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2 mt-4">
+                  <button id="btn-dash-shuffle" class="pill-btn flex-1 py-2.5 bg-white text-[#141414] text-xs flex items-center justify-center gap-1.5 hover:bg-[#F6F2E9]">
+                    <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>Ganti Ide Lain
+                  </button>
+                  <button id="btn-dash-done-act" class="pill-btn flex-1 py-2.5 bg-[#141414] text-white text-xs flex items-center justify-center gap-1.5 hover:bg-[#2E2E2B]">
+                    <i data-lucide="check" class="w-3.5 h-3.5"></i>Sudah Dilakukan
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom Row: Recent Logs & Quick Doctor Contact Card -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+              <div class="bento-card md:col-span-8 bg-white p-5">
+                <div class="flex items-center justify-between mb-3">
+                  <h2 class="text-sm font-bold">Catatan Emosi Terbaru</h2>
+                  <button data-goto="checkin" class="text-xs font-semibold text-[#66635B] hover:text-[#141414]">+ Tambah</button>
+                </div>
+                <div id="dash-recent-logs" class="space-y-2.5 max-h-64 overflow-y-auto scrollbar-thin pr-1"></div>
+              </div>
+
+              <div class="bento-card md:col-span-4 bg-[#141414] text-white p-5 flex flex-col justify-between">
+                <div>
+                  <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/10 text-[#F6DA6E] mb-3">
+                    <i data-lucide="shield-check" class="w-3 h-3"></i>Dukungan &amp; Kontrol
+                  </div>
+                  <div class="text-sm font-bold">Jadwal Kontrol Berikutnya</div>
+                  <div id="dash-next-visit" class="text-lg font-extrabold text-[#F4A9DF] mt-1">Belum diatur</div>
+                  <div id="dash-trusted-contact" class="text-xs text-[#A8A6A0] mt-3 leading-relaxed">Tambahkan kontak orang tepercaya di menu Pengaturan agar mudah dijangkau.</div>
+                </div>
+                <button data-goto="report" class="mt-4 w-full py-2.5 rounded-full bg-[#F6DA6E] text-[#141414] text-xs font-bold hover:bg-[#F8E28A] transition-colors">
+                  Lihat Laporan untuk Dokter
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Calendar & Daily Timeline (4 cols) -->
+          <aside class="xl:col-span-4 space-y-5">
+            <div class="bento-card bg-white p-5">
+              <div class="flex items-center justify-between mb-4">
+                <button id="cal-prev" class="w-8 h-8 rounded-full hover:bg-[#ECE7DB] flex items-center justify-center"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+                <div id="cal-month-label" class="px-4 py-1 rounded-full bg-[#F4A9DF] text-[#141414] text-xs font-bold">Bulan</div>
+                <button id="cal-next" class="w-8 h-8 rounded-full hover:bg-[#ECE7DB] flex items-center justify-center"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+              </div>
+              <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-[#66635B] mb-1">
+                <div>SEN</div><div>SEL</div><div>RAB</div><div>KAM</div><div>JUM</div><div>SAB</div><div>MIN</div>
+              </div>
+              <div id="cal-grid" class="grid grid-cols-7 gap-1"></div>
+              <button id="btn-cal-checkin" class="mt-4 w-full pill-btn py-2.5 bg-[#141414] text-white text-xs hover:bg-[#2E2E2B]">
+                + Tambah Check-in Emosi
+              </button>
+            </div>
+
+            <div class="bento-card bg-white p-5">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h2 class="text-sm font-bold">Lini Masa Harian</h2>
+                  <p id="timeline-date-label" class="text-[11px] text-[#66635B]">Hari ini</p>
+                </div>
+                <span class="text-[11px] px-2.5 py-1 rounded-full bg-[#ECE7DB] font-semibold">Emosi &amp; Obat</span>
+              </div>
+              <div id="daily-timeline" class="space-y-3 max-h-[380px] overflow-y-auto scrollbar-thin pr-1"></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- VIEW 2: 3-TAP FEELING WHEEL CHECK-IN (SPESIFIK -> MENENGAH -> INTI) -->
+      <section id="view-checkin" class="view-section hidden">
+        <div class="max-w-4xl mx-auto space-y-6">
+          <div class="bento-card bg-white p-5 sm:p-7">
+            <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
+              <div>
+                <h2 class="text-xl font-extrabold tracking-tight">Check-in Roda Emosi (Spesifik → Inti)</h2>
+                <p class="text-xs text-[#66635B] mt-1">Pilih kata paling spesifik yang kamu rasakan dulu — aplikasi akan menelusuri kategori menengah dan emosi intinya berdasarkan <em>Feeling Wheel</em> Dr. Gloria Willcox.</p>
+              </div>
+              <button id="btn-reset-wheel" class="pill-btn px-3 py-1.5 text-xs bg-[#ECE7DB] text-[#141414] hover:bg-[#DFD8C8]">Ulang Pilihan</button>
+            </div>
+
+            <!-- Breadcrumb Progress -->
+            <div class="flex flex-wrap items-center gap-2 mb-6 text-xs">
+              <span id="step-pill-1" class="px-3 py-1.5 rounded-full bg-[#141414] text-white font-semibold">1. Spesifik</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-[#9A9891]"></i>
+              <span id="step-pill-2" class="px-3 py-1.5 rounded-full bg-[#ECE7DB] text-[#66635B] font-semibold">2. Menengah</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-[#9A9891]"></i>
+              <span id="step-pill-3" class="px-3 py-1.5 rounded-full bg-[#ECE7DB] text-[#66635B] font-semibold">3. Emosi Inti</span>
+            </div>
+
+            <!-- Selected Summary Strip -->
+            <div id="wheel-selection-strip" class="hidden mb-5 p-3.5 rounded-2xl bg-[#F6F2E9] flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                <span class="text-[#66635B]">Alur terdeteksi:</span>
+                <span id="sel-path-text" class="px-3 py-1 rounded-full bg-white border border-black/10"></span>
+              </div>
+              <button id="btn-stop-here" class="pill-btn px-3.5 py-1.5 bg-[#141414] text-white text-[11px]">Cukup sampai sini ↓</button>
+            </div>
+
+            <!-- Step 1: Specific (Outer Ring) -->
+            <div id="wheel-step-1">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="text-xs font-bold uppercase tracking-wider text-[#66635B]">Tap 1 — Kata paling spesifik yang terasa sekarang:</div>
+                <button id="btn-skip-step1" class="text-xs font-semibold underline text-[#66635B] hover:text-[#141414]">Tidak yakin? Langsung pilih emosi menengah</button>
+              </div>
+              <div class="flex flex-col sm:flex-row gap-2.5 mb-3">
+                <input id="wheel-search-input" type="text" placeholder="Cari kata perasaan (mis. risau, jengkel, sepi, syok)..." class="flex-1 px-3.5 py-2 rounded-2xl border border-black/15 bg-[#F6F2E9] text-xs font-medium focus:outline-none focus:border-[#141414]" />
+                <div id="wheel-group-filters" class="flex flex-wrap gap-1.5"></div>
+              </div>
+              <div id="wheel-grid-1" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-64 overflow-y-auto scrollbar-thin pr-1"></div>
+            </div>
+
+            <!-- Step 2: Mid (Middle Ring) -->
+            <div id="wheel-step-2" class="hidden mt-6 pt-5 border-t border-black/10">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="text-xs font-bold uppercase tracking-wider text-[#66635B]">Tap 2 — Konfirmasi / sesuaikan kategori menengah:</div>
+                <button id="btn-skip-step2" class="text-xs font-semibold underline text-[#66635B] hover:text-[#141414]">Lewati &amp; lanjut</button>
+              </div>
+              <div id="wheel-grid-2" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"></div>
+            </div>
+
+            <!-- Step 3: Core (Inner Ring) -->
+            <div id="wheel-step-3" class="hidden mt-6 pt-5 border-t border-black/10">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="text-xs font-bold uppercase tracking-wider text-[#66635B]">Tap 3 — Konfirmasi / sesuaikan emosi inti:</div>
+                <button id="btn-skip-step3" class="text-xs font-semibold underline text-[#66635B] hover:text-[#141414]">Lewati &amp; lanjut</button>
+              </div>
+              <div id="wheel-grid-3" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+            </div>
+          </div>
+
+          <!-- Step 4: Intensity, Energy, Context Tags & Note -->
+          <div id="checkin-details-card" class="bento-card bg-white p-5 sm:p-7 space-y-6">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label class="text-sm font-bold" for="input-intensity">Seberapa kuat perasaan ini? (Intensitas)</label>
+                <span id="intensity-display" class="px-3 py-1 rounded-full bg-[#F4A9DF] text-xs font-extrabold">3 / 5 — Sedang</span>
+              </div>
+              <input id="input-intensity" type="range" min="1" max="5" step="1" value="3" class="w-full accent-[#141414] cursor-pointer" />
+              <div class="flex justify-between text-[11px] text-[#66635B] mt-1">
+                <span>1 Ringan sekali</span>
+                <span>3 Terasa jelas</span>
+                <span>5 Sangat kuat</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="text-sm font-bold mb-2">Tingkat energimu sekarang</div>
+              <div class="grid grid-cols-3 gap-2.5">
+                <button type="button" class="energy-btn wheel-chip bg-[#F6F2E9] text-center" data-energy="rendah">
+                  <div class="text-base">🔋</div>
+                  <div class="text-xs mt-1">Rendah</div>
+                </button>
+                <button type="button" class="energy-btn wheel-chip bg-[#F6F2E9] text-center selected" data-energy="sedang">
+                  <div class="text-base">⚡</div>
+                  <div class="text-xs mt-1">Sedang</div>
+                </button>
+                <button type="button" class="energy-btn wheel-chip bg-[#F6F2E9] text-center" data-energy="tinggi">
+                  <div class="text-base">🔥</div>
+                  <div class="text-xs mt-1">Tinggi</div>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div class="text-sm font-bold mb-2">Tag Konteks (boleh pilih lebih dari satu)</div>
+              <div id="context-tags-grid" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="text-xs font-bold block mb-1.5" for="input-checkin-time">Jam Check-in</label>
+                <input id="input-checkin-time" type="time" class="w-full px-3.5 py-2.5 rounded-2xl border border-black/15 bg-[#F6F2E9] text-sm font-medium focus:outline-none focus:border-[#141414]" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="text-xs font-bold block mb-1.5" for="input-checkin-note">Catatan singkat (opsional)</label>
+                <input id="input-checkin-note" type="text" placeholder="Misal: kepikiran sesuatu, habis istirahat, atau kosongkan saja" class="w-full px-3.5 py-2.5 rounded-2xl border border-black/15 bg-[#F6F2E9] text-sm focus:outline-none focus:border-[#141414]" />
+              </div>
+            </div>
+
+            <button id="btn-save-checkin" class="w-full pill-btn py-3.5 bg-[#141414] text-white text-sm hover:bg-[#2E2E2B]">
+              Simpan Check-in Emosi
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: MEDICATIONS & SIDE EFFECTS -->
+      <section id="view-meds" class="view-section hidden">
+        <div class="max-w-5xl mx-auto space-y-6">
+          <div class="bento-card bg-[#AAB870] p-5 flex flex-wrap items-center justify-between gap-4">
+            <div class="max-w-xl">
+              <div class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/50 mb-2">
+                <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>Tips Keamanan Pengingat Obat
+              </div>
+              <h2 class="text-lg font-extrabold">Pengingat Obat &amp; Efek Samping</h2>
+              <p class="text-xs text-[#141414]/80 mt-1">Gunakan aplikasi ini untuk mencatat kepatuhan &amp; efek samping. Untuk pengingat utama yang anti-telat, tetap aktifkan alarm bawaan HP ya. <strong>Jangan ubah dosis tanpa arahan psikiater.</strong></p>
+            </div>
+            <button id="btn-open-add-med" class="pill-btn px-4 py-2.5 bg-[#141414] text-white text-xs flex items-center gap-1.5 hover:bg-[#2E2E2B]">
+              <i data-lucide="plus" class="w-4 h-4"></i>Tambah Jadwal Obat
+            </button>
+          </div>
+
+          <div id="meds-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+          <div class="bento-card bg-white p-5">
+            <h3 class="text-sm font-bold mb-3">Catat Efek Samping Cepat Hari Ini</h3>
+            <p class="text-xs text-[#66635B] mb-3">Catatan ini akan otomatis muncul di laporan untuk psikiater saat sesi kontrol.</p>
+            <div id="side-effect-tags" class="flex flex-wrap gap-2 mb-4"></div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="input-side-note" type="text" placeholder="Catatan tambahan efek samping (opsional)..." class="flex-1 px-3.5 py-2.5 rounded-2xl border border-black/15 bg-[#F6F2E9] text-sm focus:outline-none focus:border-[#141414]" />
+              <button id="btn-save-side-effect" class="pill-btn px-5 py-2.5 bg-[#141414] text-white text-xs">Simpan Catatan</button>
+            </div>
+            <div id="today-side-effects-log" class="mt-4 space-y-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: ADAPTIVE ACTIVITIES -->
+      <section id="view-activities" class="view-section hidden">
+        <div class="max-w-5xl mx-auto space-y-6">
+          <div class="bento-card bg-[#9FB5EA] p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 class="text-xl font-extrabold">Saran Aktivitas Adaptif</h2>
+                <p id="act-banner-sub" class="text-xs text-[#141414]/80 mt-0.5">Filter sesuai lokasi &amp; tenagamu sekarang — tidak harus sempurna, yang penting ringan dan aman.</p>
+              </div>
+              <button id="btn-act-random" class="pill-btn px-4 py-2 bg-[#141414] text-white text-xs flex items-center gap-1.5">
+                <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>Acak 1 Ide
+              </button>
+            </div>
+
+            <div id="act-emotion-banner" class="mb-3 px-3.5 py-2 rounded-2xl bg-white/60 text-xs font-semibold flex flex-wrap items-center justify-between gap-2">
+              <span id="act-emotion-label">Menampilkan semua saran aktivitas</span>
+              <button id="btn-act-only-matched" class="pill-btn px-3 py-1 text-[11px] bg-[#141414] text-white">Fokus Emosi Terakhir: Aktif</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="flex bg-white/55 rounded-full p-1 text-xs font-semibold">
+                <button class="act-filter-loc px-3 py-1.5 rounded-full bg-[#141414] text-white" data-val="semua">Semua</button>
+                <button class="act-filter-loc px-3 py-1.5 rounded-full text-[#141414]" data-val="rumah">Di Rumah</button>
+                <button class="act-filter-loc px-3 py-1.5 rounded-full text-[#141414]" data-val="luar">Keluar Rumah</button>
+              </div>
+              <div class="flex bg-white/55 rounded-full p-1 text-xs font-semibold">
+                <button class="act-filter-energy px-3 py-1.5 rounded-full bg-[#141414] text-white" data-val="semua">Semua Energi</button>
+                <button class="act-filter-energy px-3 py-1.5 rounded-full text-[#141414]" data-val="rendah">Rendah</button>
+                <button class="act-filter-energy px-3 py-1.5 rounded-full text-[#141414]" data-val="sedang">Sedang</button>
+                <button class="act-filter-energy px-3 py-1.5 rounded-full text-[#141414]" data-val="tinggi">Tinggi</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="activities-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+          <div class="bento-card bg-white p-5">
+            <h3 class="text-sm font-bold mb-3">Aktivitas yang Sudah Dilakukan Hari Ini</h3>
+            <div id="completed-activities-list" class="space-y-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: PSYCHIATRIST REPORT -->
+      <section id="view-report" class="view-section hidden">
+        <div class="max-w-4xl mx-auto space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+            <div class="flex items-center gap-2 bg-white rounded-full p-1 border border-black/10 text-xs font-semibold">
+              <button class="report-range-btn px-3.5 py-1.5 rounded-full bg-[#141414] text-white" data-days="7">7 Hari</button>
+              <button class="report-range-btn px-3.5 py-1.5 rounded-full text-[#141414]" data-days="14">14 Hari</button>
+              <button class="report-range-btn px-3.5 py-1.5 rounded-full text-[#141414]" data-days="30">30 Hari</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btn-copy-report" class="pill-btn px-4 py-2 bg-white border border-black/10 text-xs flex items-center gap-1.5 hover:bg-[#ECE7DB]">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>Salin Ringkasan
+              </button>
+              <button id="btn-print-report" class="pill-btn px-4 py-2 bg-[#141414] text-white text-xs flex items-center gap-1.5 hover:bg-[#2E2E2B]">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i>Cetak / Simpan PDF
+              </button>
+            </div>
+          </div>
+
+          <div class="bento-card bg-white p-6 sm:p-8 space-y-6">
+            <div class="flex flex-wrap justify-between items-start gap-3 border-b border-black/10 pb-4">
+              <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-[#66635B]">Ringkasan Perawatan Pribadi</div>
+                <h2 class="text-2xl font-extrabold tracking-tight mt-1">Laporan untuk Konsultasi Psikiater</h2>
+                <p id="report-period-label" class="text-xs text-[#66635B] mt-1"></p>
+              </div>
+              <div class="text-right">
+                <div class="text-xs text-[#66635B]">Jadwal Kontrol Berikutnya</div>
+                <div id="report-next-visit" class="text-sm font-bold text-[#141414] mt-0.5">Belum diatur</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="p-4 rounded-2xl bg-[#F6DA6E]">
+                <div id="rep-total-checkins" class="text-2xl font-extrabold">0</div>
+                <div class="text-[11px] font-semibold mt-0.5">Total Check-in</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-[#F4A9DF]">
+                <div id="rep-top-emotion" class="text-lg font-extrabold truncate">-</div>
+                <div class="text-[11px] font-semibold mt-0.5">Emosi Dominan</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-[#AAB870]">
+                <div id="rep-med-adherence" class="text-2xl font-extrabold">-%</div>
+                <div class="text-[11px] font-semibold mt-0.5">Kepatuhan Obat</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-[#9FB5EA]">
+                <div id="rep-vulnerable-hour" class="text-lg font-extrabold">-</div>
+                <div class="text-[11px] font-semibold mt-0.5">Jam Paling Berat</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <h3 class="text-sm font-bold mb-2">Sebaran Emosi Inti</h3>
+                <div class="relative h-52">
+                  <canvas id="reportChart"></canvas>
+                </div>
+              </div>
+              <div>
+                <h3 class="text-sm font-bold mb-2">Rekap Efek Samping Tercatat</h3>
+                <div id="rep-side-effects" class="space-y-2 text-xs"></div>
+              </div>
+            </div>
+
+            <div>
+              <h3 class="text-sm font-bold mb-2">Catatan Check-in &amp; Konteks Terakhir</h3>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr class="border-b border-black/10 text-[#66635B]">
+                      <th class="py-2 pr-3 font-semibold">Tanggal / Jam</th>
+                      <th class="py-2 pr-3 font-semibold">Emosi (Spesifik → Inti)</th>
+                      <th class="py-2 pr-3 font-semibold">Intensitas</th>
+                      <th class="py-2 font-semibold">Konteks &amp; Catatan</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rep-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: SETTINGS & PRIVACY -->
+      <section id="view-settings" class="view-section hidden">
+        <div class="max-w-3xl mx-auto space-y-5">
+          <div class="bento-card bg-white p-5 sm:p-6 space-y-4">
+            <h2 class="text-lg font-extrabold">Jadwal Check-in Emosi</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="text-xs font-bold block mb-1.5" for="set-interval">Interval Pengingat</label>
+                <select id="set-interval" class="w-full px-3.5 py-2.5 rounded-2xl border border-black/15 bg-[#F6F2E9] text-sm font-medium">
+                  <option value="60">Setiap 1 jam</option>
+                  <option value="120">Setiap 2 jam</option>
+                  <option value="180">Setiap 3 jam</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs font-bold block mb-1.5" for="set-start-hour">Jam Aktif Mulai</label>
+                <input id="set-start-hour" type="time" class="w-full px-3.5 py-2.5 rounded-2xl border border-black/15 bg-[#F6F2E9] text-sm font-medium" />
+              </div>
+              <div>
+                <label class="text-xs font-bold block mb-1.5" for="set-end-hour">Jam Aktif Selesai</label>
+                <input id="set-end-hour" type="time" class="w-full px-3.5 py-2.5 rounded-2xl border border-black/15 bg-[#F6F2E9] text-sm font-medium" />
+              </div>
+            </div>
+          </div>
+
+          <div class="bento-card bg-white p-5 sm:p-6 space-y-4">
+            <h2 class="text-lg font-extrabold">Kontrol Psikiater &amp; Kontak Dukungan</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="text-xs font-bold block mb-1.5" for="set-next-visit">Tanggal Kontrol Berikutnya</label>
+                <input id="set-next-visit" type="date" class="w-full px-3.5 py-2.5 rounded-2xl border border-black/15 bg-[#F6F2E9] text-sm" />
+              </div>
+              <div>
+                <label class="text-xs font-bold block mb-1.5" for="set-doctor-name">Nama Dokter / Klinik (opsional)</label>
+                <input id="set-doctor-name" type="text" placeholder="Misal: Poli Jiwa / dr. ..." class="w-full px-3.5 py-2.5 rounded-2xl border border-black/15 bg-[#F6F2E9] text-sm" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="text-xs font-bold block mb-1.5" for="set-trusted-contact">Kontak Orang Tepercaya</label>
+                <input id="set-trusted-contact" type="text" placeholder="Misal: Nama & nomor telepon keluarga/sahabat" class="w-full px-3.5 py-2.5 rounded-2xl border border-black/15 bg-[#F6F2E9] text-sm" />
+              </div>
+            </div>
+            <button id="btn-save-settings" class="pill-btn px-6 py-2.5 bg-[#141414] text-white text-xs">Simpan Pengaturan</button>
+          </div>
+
+          <div class="bento-card bg-white p-5 sm:p-6 space-y-4">
+            <h2 class="text-lg font-extrabold">Privasi &amp; Cadangan Data Lokal</h2>
+            <p class="text-xs text-[#66635B]">Semua catatan emosi dan obat disimpan lokal di browser perangkat ini. Kamu bisa mengatur kunci PIN sederhana atau mengunduh cadangan JSON kapan saja.</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="set-pin" type="password" maxlength="6" placeholder="PIN 4–6 angka" class="px-3.5 py-2 rounded-2xl border border-black/15 bg-[#F6F2E9] text-sm w-40" />
+              <button id="btn-set-pin" class="pill-btn px-4 py-2 bg-[#F6DA6E] text-[#141414] text-xs">Atur / Hapus PIN</button>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-2 border-t border-black/10">
+              <button id="btn-export-json" class="pill-btn px-4 py-2 bg-[#ECE7DB] text-[#141414] text-xs flex items-center gap-1.5"><i data-lucide="download" class="w-3.5 h-3.5"></i>Unduh Backup JSON</button>
+              <label class="pill-btn px-4 py-2 bg-[#ECE7DB] text-[#141414] text-xs flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>Impor Backup JSON
+                <input id="input-import-json" type="file" accept=".json" class="hidden" />
+              </label>
+              <button id="btn-open-reset" class="pill-btn px-4 py-2 bg-[#FDE4E1] text-[#8F2A1A] text-xs">Hapus Semua Data</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav id="mobile-nav" class="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#141414] text-white px-2 py-2 flex justify-around items-center border-t border-white/10">
+    <button class="mob-nav-btn flex flex-col items-center gap-1 text-[10px] font-semibold text-[#F6DA6E]" data-view="dashboard"><i data-lucide="layout-grid" class="w-5 h-5"></i>Beranda</button>
+    <button class="mob-nav-btn flex flex-col items-center gap-1 text-[10px] font-semibold text-[#A8A6A0]" data-view="checkin"><i data-lucide="disc" class="w-5 h-5"></i>Emosi</button>
+    <button class="mob-nav-btn flex flex-col items-center gap-1 text-[10px] font-semibold text-[#A8A6A0]" data-view="meds"><i data-lucide="pill" class="w-5 h-5"></i>Obat</button>
+    <button class="mob-nav-btn flex flex-col items-center gap-1 text-[10px] font-semibold text-[#A8A6A0]" data-view="activities"><i data-lucide="sparkles" class="w-5 h-5"></i>Aktivitas</button>
+    <button class="mob-nav-btn flex flex-col items-center gap-1 text-[10px] font-semibold text-[#A8A6A0]" data-view="report"><i data-lucide="file-text" class="w-5 h-5"></i>Laporan</button>
+  </nav>
+
+  <!-- Add/Edit Medication Modal -->
+  <div id="med-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 w-full max-w-md space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="med-modal-title" class="text-lg font-extrabold">Tambah Jadwal Obat</h3>
+        <button id="btn-close-med-modal" class="w-8 h-8 rounded-full hover:bg-[#ECE7DB] flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="text-xs font-bold block mb-1" for="med-name">Nama Obat / Label</label>
+          <input id="med-name" type="text" placeholder="Misal: Obat Pagi (sesuai resep)" class="w-full px-3.5 py-2.5 rounded-2xl border border-black/15 bg-[#F6F2E9] text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-bold block mb-1" for="med-time">Jam Minum</label>
+            <input id="med-time" type="time" value="08:00" class="w-full px-3.5 py-2.5 rounded-2xl border border-black/15 bg-[#F6F2E9] text-sm" />
+          </div>
+          <div>
+            <label class="text-xs font-bold block mb-1" for="med-stock">Sisa Stok (butir)</label>
+            <input id="med-stock" type="number" min="0" value="14" class="w-full px-3.5 py-2.5 rounded-2xl border border-black/15 bg-[#F6F2E9] text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-bold block mb-1" for="med-rule">Aturan dari Dokter</label>
+          <input id="med-rule" type="text" placeholder="Misal: 1 tablet sesudah makan" class="w-full px-3.5 py-2.5 rounded-2xl border border-black/15 bg-[#F6F2E9] text-sm" />
+        </div>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button id="btn-cancel-med" class="pill-btn flex-1 py-2.5 bg-[#ECE7DB] text-xs">Batal</button>
+        <button id="btn-save-med" class="pill-btn flex-1 py-2.5 bg-[#141414] text-white text-xs">Simpan Obat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Reset Modal -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 w-full max-w-sm space-y-4 text-center">
+      <h3 class="text-lg font-extrabold">Hapus semua data?</h3>
+      <p class="text-xs text-[#66635B]">Semua catatan emosi, jadwal obat, dan efek samping di perangkat ini akan direset.</p>
+      <div class="flex gap-2">
+        <button id="btn-cancel-reset" class="pill-btn flex-1 py-2.5 bg-[#ECE7DB] text-xs">Batal</button>
+        <button id="btn-confirm-reset" class="pill-btn flex-1 py-2.5 bg-[#B43825] text-white text-xs">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Optional PIN Lock Overlay -->
+  <div id="pin-overlay" class="hidden fixed inset-0 z-[60] bg-[#141414] text-white flex items-center justify-center p-6">
+    <div class="w-full max-w-xs text-center space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-[#F6DA6E] text-[#141414] flex items-center justify-center mx-auto">
+        <i data-lucide="lock" class="w-6 h-6"></i>
+      </div>
+      <h2 class="text-xl font-extrabold">Masukkan PIN</h2>
+      <input id="pin-unlock-input" type="password" maxlength="6" placeholder="••••" class="w-full text-center tracking-widest text-xl px-4 py-3 rounded-2xl bg-white/10 border border-white/20 text-white focus:outline-none focus:border-[#F6DA6E]" />
+      <div id="pin-error" class="text-xs text-[#F4A9DF] hidden">PIN tidak cocok, coba lagi.</div>
+      <button id="btn-pin-unlock" class="w-full pill-btn py-3 bg-[#F6DA6E] text-[#141414] text-sm font-bold">Buka Aplikasi</button>
+    </div>
+  </div>
+
+  <!-- Post Check-in Activity Suggestions Modal -->
+  <div id="post-checkin-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-[#F6F2E9] rounded-3xl p-6 w-full max-w-lg space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F6DA6E] text-[10px] font-bold mb-1">Check-in tersimpan ✓</div>
+          <h3 class="text-lg font-extrabold leading-tight">Saran Aktivitas untukmu</h3>
+          <p id="post-checkin-emotion-sub" class="text-xs text-[#66635B] mt-0.5"></p>
+        </div>
+        <button id="btn-close-post-modal" class="w-8 h-8 rounded-full hover:bg-black/10 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="post-checkin-suggestions" class="space-y-3"></div>
+      <div class="flex gap-2 pt-1">
+        <button id="btn-post-to-activities" class="pill-btn flex-1 py-2.5 bg-white border border-black/10 text-xs font-semibold">Lihat Semua di Aktivitas</button>
+        <button id="btn-post-to-dashboard" class="pill-btn flex-1 py-2.5 bg-[#141414] text-white text-xs font-semibold">Ke Beranda</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-20 lg:bottom-6 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. DATA: FEELING WHEEL (Dr. Gloria Willcox — Indonesian Version)
+    // =========================================================================
+    const FEELING_WHEEL = [
+      {
+        id: 'amarah', label: 'Amarah', color: '#4E6E73', bg: '#DCE7E9', text: '#1C3033',
+        children: [
+          { id: 'kritis', label: 'Kritis', leaves: ['Sarkastik', 'Keraguan'] },
+          { id: 'renggang', label: 'Renggang', leaves: ['Curiga', 'Menarik Diri'] },
+          { id: 'frustasi', label: 'Frustasi', leaves: ['Jengkel', 'Geram'] },
+          { id: 'agresif', label: 'Agresif', leaves: ['Bermusuhan', 'Terpancing'] },
+          { id: 'murka', label: 'Murka', leaves: ['Berang', 'Meluap'] },
+          { id: 'penuh_benci', label: 'Penuh Benci', leaves: ['Menyalahi', 'Sakit Hati'] },
+          { id: 'terancam', label: 'Terancam', leaves: ['Cemburu', 'Tidak Aman'] },
+          { id: 'sakit', label: 'Sakit', leaves: ['Hancur', 'Malu'] }
+        ]
+      },
+      {
+        id: 'muak', label: 'Muak', color: '#D96548', bg: '#FBE3DC', text: '#4E1F13',
+        children: [
+          { id: 'ketidaksetujuan', label: 'Ketidaksetujuan', leaves: ['Menghakimi', 'Kebencian'] },
+          { id: 'kekecewaan', label: 'Kekecewaan', leaves: ['Menentang', 'Memberontak'] },
+          { id: 'tak_menyenangkan', label: 'Tak Menyenangkan', leaves: ['Menjijikan', 'Sangat Benci'] },
+          { id: 'penghindaran', label: 'Penghindaran', leaves: ['Keengganan', 'Kebimbangan'] }
+        ]
+      },
+      {
+        id: 'sedih', label: 'Sedih', color: '#F08A2B', bg: '#FDEBD7', text: '#572C05',
+        children: [
+          { id: 'rasa_bersalah', label: 'Rasa Bersalah', leaves: ['Penuh Sesal', 'Memalukan'] },
+          { id: 'ditinggalkan', label: 'Ditinggalkan', leaves: ['Diabaikan', 'Menjadi Korban'] },
+          { id: 'putus_asa', label: 'Putus Asa', leaves: ['Tidak Berdaya', 'Kerentanan'] },
+          { id: 'murung', label: 'Murung', leaves: ['Rendah Diri', 'Kekosongan'] },
+          { id: 'kesepian', label: 'Kesepian', leaves: ['Ditelantarkan', 'Dikucilkan'] },
+          { id: 'bosan', label: 'Bosan', leaves: ['Apatis', 'Acuh Tak Acuh'] }
+        ]
+      },
+      {
+        id: 'bahagia', label: 'Bahagia', color: '#E8BD1F', bg: '#FCF4CE', text: '#4A3B00',
+        children: [
+          { id: 'optimis', label: 'Optimis', leaves: ['Terinspirasi', 'Terbuka'] },
+          { id: 'akrab', label: 'Akrab', leaves: ['Ceria', 'Peka'] },
+          { id: 'tenteram', label: 'Tenteram', leaves: ['Penuh Harapan', 'Penuh Kasih'] },
+          { id: 'kuat', label: 'Kuat', leaves: ['Berani', 'Provokatif'] },
+          { id: 'diterima', label: 'Diterima', leaves: ['Terpenuhi', 'Dihargai'] },
+          { id: 'bangga', label: 'Bangga', leaves: ['Percaya Diri', 'Penting'] },
+          { id: 'tertarik', label: 'Tertarik', leaves: ['Ingin Tahu', 'Terhibur'] },
+          { id: 'gembira', label: 'Gembira', leaves: ['Senang Luar Biasa', 'Bebas / Lepas'] }
+        ]
+      },
+      {
+        id: 'heran', label: 'Heran', color: '#7BB69F', bg: '#E1F1EB', text: '#1C3B2F',
+        children: [
+          { id: 'bergairah', label: 'Bergairah', leaves: ['Penuh Semangat', 'Berhasrat'] },
+          { id: 'kagum', label: 'Kagum', leaves: ['Terpesona', 'Takjub'] },
+          { id: 'bingung', label: 'Bingung', leaves: ['Membingungkan', 'Mengecewakan'] },
+          { id: 'tercengang', label: 'Tercengang', leaves: ['Membuat Khawatir', 'Syok'] }
+        ]
+      },
+      {
+        id: 'takut', label: 'Takut', color: '#78666B', bg: '#EAE5E7', text: '#2E2528',
+        children: [
+          { id: 'rasa_takut', label: 'Rasa Takut', leaves: ['Ngeri', 'Khawatir'] },
+          { id: 'cemas', label: 'Cemas', leaves: ['Kewalahan', 'Risau'] },
+          { id: 'tidak_aman', label: 'Tidak Aman', leaves: ['Tidak Memadai', 'Rendah Diri'] },
+          { id: 'tunduk', label: 'Tunduk', leaves: ['Tidak Berharga', 'Tidak Berarti'] },
+          { id: 'ditolak', label: 'Ditolak', leaves: ['Terasingkan', 'Kurang Diterima'] },
+          { id: 'dihinakan', label: 'Dihinakan', leaves: ['Tidak Dihargai', 'Diejek'] }
+        ]
+      }
+    ];
+
+    const CONTEXT_TAGS = [
+      'Baru bangun', 'Habis minum obat', 'Di rumah', 'Di luar rumah',
+      'Kurang tidur', 'Ngobrol dengan orang', 'Bekerja / belajar', 'Tanpa alasan jelas'
+    ];
+
+    const SIDE_EFFECT_TAGS = [
+      'Baik-baik saja', 'Mengantuk', 'Mual', 'Pusing', 'Gelisah',
+      'Mulut kering', 'Sulit fokus', 'Jantung berdebar', 'Nafsu makan berubah'
+    ];
+
+    const ACTIVITIES_DB = [
+      // Di Rumah — Rendah
+      { id: 'a1', title: 'Latihan napas 4-4-6', desc: 'Tarik napas 4 detik, tahan 4 detik, hembuskan pelan 6 detik selama 3 menit.', loc: 'rumah', energy: 'rendah', duration: '3 mnt', emotions: ['takut', 'amarah', 'muak'], mids: ['cemas', 'rasa_takut', 'frustasi', 'murka'], why: 'Menurunkan detak jantung & ketegangan saat cemas atau terpicu.' },
+      { id: 'a2', title: 'Grounding 5-4-3-2-1', desc: 'Sebutkan 5 hal yang dilihat, 4 disentuh, 3 didengar, 2 dicium, dan 1 dirasa.', loc: 'rumah', energy: 'rendah', duration: '5 mnt', emotions: ['takut', 'heran', 'amarah'], mids: ['cemas', 'tercengang', 'bingung', 'terancam'], why: 'Mengembalikan fokus ke momen sekarang saat pikiran terasa kewalahan.' },
+      { id: 'a3', title: 'Minum air hangat perlahan', desc: 'Buat teh hangat atau air putih hangat, pegang gelasnya dan rasakan suhunya.', loc: 'rumah', energy: 'rendah', duration: '5 mnt', emotions: ['sedih', 'takut', 'muak'], mids: ['murung', 'kesepian', 'tidak_aman', 'penghindaran'], why: 'Memberi rasa nyaman fisik sederhana tanpa menguras energi.' },
+      { id: 'a4', title: 'Istirahat tanpa layar 10 menit', desc: 'Letakkan HP di meja lain, rebahan nyaman, dengarkan suara ruangan atau musik instrumental.', loc: 'rumah', energy: 'rendah', duration: '10 mnt', emotions: ['sedih', 'amarah', 'takut', 'muak'], mids: ['putus_asa', 'rasa_bersalah', 'cemas', 'kekecewaan'], why: 'Mengurangi beban rangsangan saat kepala terasa penuh atau lelah.' },
+      // Di Rumah — Sedang
+      { id: 'a5', title: 'Rapikan 1 permukaan kecil', desc: 'Cukup bereskan meja belajar atau samping kasur saja, tidak perlu satu kamar.', loc: 'rumah', energy: 'sedang', duration: '10 mnt', emotions: ['sedih', 'heran', 'muak'], mids: ['bosan', 'murung', 'bingung', 'penghindaran'], why: 'Memberi rasa kontrol kecil dan perubahan visual yang cepat.' },
+      { id: 'a6', title: 'Peregangan bahu & leher', desc: 'Putar bahu pelan, regangkan tangan ke atas, dan goyangkan pergelangan kaki.', loc: 'rumah', energy: 'sedang', duration: '7 mnt', emotions: ['amarah', 'takut', 'sedih'], mids: ['frustasi', 'agresif', 'cemas', 'putus_asa'], why: 'Melepaskan ketegangan otot yang menumpuk akibat emosi berat.' },
+      { id: 'a7', title: 'Kerjakan hobi santai (merajut/gambar)', desc: 'Lakukan 1–2 baris rajutan, coret-coret bebas, atau aktivitas tangan favoritmu.', loc: 'rumah', energy: 'sedang', duration: '20 mnt', emotions: ['bahagia', 'sedih', 'heran'], mids: ['bosan', 'tenteram', 'optimis', 'tertarik', 'kesepian'], why: 'Mengalihkan fokus lewat ritme tangan yang menenangkan.' },
+      { id: 'a8', title: 'Tulis 3 kalimat bebas', desc: 'Tuangkan apa pun yang muter di kepala ke kertas tanpa harus rapi atau benar.', loc: 'rumah', energy: 'sedang', duration: '10 mnt', emotions: ['amarah', 'muak', 'sedih', 'takut'], mids: ['kritis', 'renggang', 'rasa_bersalah', 'ditinggalkan', 'ketidaksetujuan'], why: 'Membantu mengeluarkan emosi yang tertahan secara aman.' },
+      // Di Rumah — Tinggi
+      { id: 'a9', title: 'Masak atau bikin camilan simpel', desc: 'Buat makanan ringan yang kamu suka untuk menyalurkan energi dengan menyenangkan.', loc: 'rumah', energy: 'tinggi', duration: '25 mnt', emotions: ['bahagia', 'heran', 'amarah'], mids: ['bergairah', 'gembira', 'bangga', 'frustasi'], why: 'Menyalurkan energi tinggi ke aktivitas kreatif yang memuaskan.' },
+      { id: 'a10', title: 'Bersih-bersih cepat dengan musik', desc: 'Putar 3 lagu favorit dan bereskan kamar sampai lagu selesai.', loc: 'rumah', energy: 'tinggi', duration: '15 mnt', emotions: ['amarah', 'bahagia', 'heran'], mids: ['murka', 'frustasi', 'agresif', 'gembira'], why: 'Membantu meluapkan kelebihan energi dan memperbaiki suasana ruang.' },
+      // Keluar Rumah — Rendah
+      { id: 'a11', title: 'Duduk di teras kena udara segar', desc: 'Keluar sebentar 5 menit, rasakan angin dan cahaya alami tanpa harus jalan jauh.', loc: 'luar', energy: 'rendah', duration: '5 mnt', emotions: ['sedih', 'takut', 'muak'], mids: ['murung', 'putus_asa', 'cemas', 'tak_menyenangkan'], why: 'Ganti suasana cepat dengan tenaga minimal di dekat rumah.' },
+      { id: 'a12', title: 'Berjemur pagi atau lihat langit sore', desc: 'Luangkan waktu melihat warna langit dan pepohonan sekitar rumah.', loc: 'luar', energy: 'rendah', duration: '10 mnt', emotions: ['sedih', 'bahagia', 'heran'], mids: ['kesepian', 'tenteram', 'kagum', 'bosan'], why: 'Membuka sudut pandang dan memberi jeda alami dari ruang sempit.' },
+      // Keluar Rumah — Sedang
+      { id: 'a13', title: 'Jalan santai keliling gang/taman', desc: 'Jalan pelan 10–15 menit tanpa target langkah, fokus pada langkah kaki.', loc: 'luar', energy: 'sedang', duration: '15 mnt', emotions: ['sedih', 'amarah', 'takut', 'bahagia'], mids: ['cemas', 'frustasi', 'murung', 'optimis', 'bosan'], why: 'Gerak ritmis ringan membantu menstabilkan pikiran dan tubuh.' },
+      { id: 'a14', title: 'Beli minuman atau jajan kecil', desc: 'Mampir sebentar ke warung/kafe terdekat untuk ganti suasana.', loc: 'luar', energy: 'sedang', duration: '20 mnt', emotions: ['sedih', 'bahagia', 'heran', 'muak'], mids: ['bosan', 'kekecewaan', 'tertarik', 'akrab'], why: 'Memberi hadiah kecil dan udara baru tanpa harus berkomunikasi lama.' },
+      { id: 'a15', title: 'Cari tempat tenang & baca sebentar', desc: 'Duduk di taman atau sudut kafe sepi sambil membaca atau mendengarkan lagu.', loc: 'luar', energy: 'sedang', duration: '30 mnt', emotions: ['bahagia', 'heran', 'sedih'], mids: ['tenteram', 'kagum', 'ditolak', 'kesepian'], why: 'Menemani diri sendiri di lingkungan luar yang tenang.' },
+      // Keluar Rumah — Tinggi
+      { id: 'a16', title: 'Jalan cepat atau olahraga ringan', desc: 'Bersepeda santai, jogging kecil, atau jalan cepat untuk melepas ketegangan.', loc: 'luar', energy: 'tinggi', duration: '25 mnt', emotions: ['amarah', 'bahagia', 'takut'], mids: ['murka', 'agresif', 'frustasi', 'kuat', 'bergairah'], why: 'Menyalurkan adrenalin dan emosi kuat lewat gerak fisik aman.' },
+      { id: 'a17', title: 'Ngobrol dengan teman/keluarga', desc: 'Temui seseorang yang bikin kamu merasa aman untuk sekadar makan atau ngobrol santai.', loc: 'luar', energy: 'tinggi', duration: '45 mnt', emotions: ['bahagia', 'sedih', 'heran'], mids: ['akrab', 'diterima', 'kesepian', 'ditinggalkan'], why: 'Menguatkan rasa terhubung saat ingin berbagi atau merayakan hal baik.' }
+    ];
+
+    // =========================================================================
+    // 2. STATE & LOCAL STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'ruangtenang_v1';
+
+    function todayISO(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function nowTimeStr() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function defaultState() {
+      const t = todayISO();
+      return {
+        settings: {
+          intervalMin: 120,
+          startHour: '07:00',
+          endHour: '22:00',
+          quietMode: false,
+          nextVisitDate: '',
+          doctorName: '',
+          trustedContact: '',
+          pin: ''
+        },
+        medications: [
+          { id: 'm1', name: 'Obat Pagi (Contoh)', time: '08:00', rule: 'Ubah sesuai resep dokter', stock: 12, isExample: true },
+          { id: 'm2', name: 'Obat Malam (Contoh)', time: '20:30', rule: 'Ubah sesuai resep dokter', stock: 4, isExample: true }
+        ],
+        medLogs: [
+          // empty initially so user can tap themselves
+        ],
+        checkins: [
+          {
+            id: 'c_seed_1',
+            date: t,
+            time: '08:30',
+            coreId: 'bahagia',
+            midId: 'tenteram',
+            leafLabel: 'Penuh Harapan',
+            intensity: 3,
+            energy: 'sedang',
+            contexts: ['Baru bangun', 'Di rumah'],
+            note: 'Contoh catatan — bisa kamu hapus/reset di Pengaturan.',
+            isExample: true
+          },
+          {
+            id: 'c_seed_2',
+            date: t,
+            time: '10:30',
+            coreId: 'takut',
+            midId: 'cemas',
+            leafLabel: 'Risau',
+            intensity: 4,
+            energy: 'rendah',
+            contexts: ['Bekerja / belajar'],
+            note: 'Contoh fluktuasi mood per 2 jam.',
+            isExample: true
+          },
+          {
+            id: 'c_seed_3',
+            date: t,
+            time: '12:30',
+            coreId: 'heran',
+            midId: 'bergairah',
+            leafLabel: 'Penuh Semangat',
+            intensity: 3,
+            energy: 'sedang',
+            contexts: ['Di rumah'],
+            note: 'Setelah makan siang & istirahat sebentar.',
+            isExample: true
+          }
+        ],
+        sideEffects: [],
+        completedActivities: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return Object.assign(defaultState(), parsed, {
+          settings: Object.assign(defaultState().settings, parsed.settings || {})
+        });
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Canvas sandbox fallback
+      }
+    }
+
+    let state = loadState();
+    let currentView = 'dashboard';
+    let selectedDate = todayISO();
+    let calMonth = new Date().getMonth();
+    let calYear = new Date().getFullYear();
+    let dashLoc = 'rumah';
+    let dashActIndex = 0;
+    let actFilterLoc = 'semua';
+    let actFilterEnergy = 'semua';
+    let actOnlyMatched = true;
+    let reportDays = 7;
+    let moodChart = null;
+    let reportChart = null;
+    let editingMedId = null;
+
+    // 3-Tap selection state
+    let selCore = null;
+    let selMid = null;
+    let selLeaf = null;
+    let wheelSearch = '';
+    let wheelGroupFilter = 'semua';
+    let selEnergy = 'sedang';
+    let selContexts = new Set();
+    let selSideEffects = new Set();
+
+    // =========================================================================
+    // 3. HELPERS
+    // =========================================================================
+    function getCore(id) {
+      return FEELING_WHEEL.find(c => c.id === id) || FEELING_WHEEL[3];
+    }
+
+    function formatIndoDate(isoStr) {
+      const [y, m, d] = isoStr.split('-').map(Number);
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      return `${d} ${months[m - 1]} ${y}`;
+    }
+
+    function showToast(msg, tone = 'dark') {
+      const c = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const bg = tone === 'success' ? 'bg-[#141414] text-[#F6DA6E]' : 'bg-[#141414] text-white';
+      el.className = `${bg} px-4 py-2.5 rounded-full text-xs font-semibold shadow-lg pointer-events-auto transition-opacity duration-300`;
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2600);
+    }
+
+    function copyTextSafe(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Ringkasan disalin!')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Ringkasan disalin!'); } catch (e) { showToast('Gagal menyalin'); }
+      ta.remove();
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION
+    // =========================================================================
+    const VIEW_TITLES = {
+      dashboard: ['Halo, semoga harimu tenang', 'Pantauan emosi, jadwal obat, dan saran aktivitasmu'],
+      checkin: ['Roda Emosi (Spesifik → Inti)', 'Mulai dari nuansa spesifik, lalu telusuri ke emosi intinya'],
+      meds: ['Obat & Efek Samping', 'Catat kepatuhan minum obat dan reaksi tubuhmu'],
+      activities: ['Saran Aktivitas', 'Pilihan ringan untuk di rumah atau keluar rumah'],
+      report: ['Laporan untuk Psikiater', 'Ringkasan terstruktur untuk dibawa saat sesi kontrol'],
+      settings: ['Pengaturan & Privasi', 'Atur interval check-in, jadwal kontrol, dan backup data']
+    };
+
+    function switchView(view) {
+      currentView = view;
+      document.querySelectorAll('.view-section').forEach(s => s.classList.add('hidden'));
+      const target = document.getElementById(`view-${view}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+      document.querySelectorAll('.mob-nav-btn').forEach(b => {
+        const active = b.dataset.view === view;
+        b.classList.toggle('text-[#F6DA6E]', active);
+        b.classList.toggle('text-[#A8A6A0]', !active);
+      });
+
+      const [t, s] = VIEW_TITLES[view] || VIEW_TITLES.dashboard;
+      document.getElementById('page-title').textContent = t;
+      document.getElementById('page-subtitle').textContent = s;
+
+      if (view === 'dashboard') renderDashboard();
+      if (view === 'checkin') { document.getElementById('input-checkin-time').value = nowTimeStr(); renderWheelStep1(); }
+      if (view === 'meds') renderMedsView();
+      if (view === 'activities') renderActivitiesView();
+      if (view === 'report') renderReportView();
+      if (view === 'settings') renderSettingsView();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 5. DASHBOARD RENDERING
+    // =========================================================================
+    function renderDashboard() {
+      const todayCheckins = state.checkins
+        .filter(c => c.date === selectedDate)
+        .sort((a, b) => a.time.localeCompare(b.time));
+
+      // Yellow Card: Emotion summary
+      document.getElementById('dash-emotion-count').textContent = `${todayCheckins.length} check-in pada ${selectedDate === todayISO() ? 'hari ini' : formatIndoDate(selectedDate)}`;
+      const latestEl = document.getElementById('dash-latest-emotion');
+      if (todayCheckins.length > 0) {
+        const last = todayCheckins[todayCheckins.length - 1];
+        const core = getCore(last.coreId);
+        const label = last.leafLabel || (last.midId ? (core.children.find(m => m.id === last.midId)?.label || core.label) : core.label);
+        latestEl.innerHTML = `
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold mb-1" style="background:${core.color}; color:#fff;">${core.label}</div>
+          <div class="text-2xl font-extrabold tracking-tight leading-tight">${label}</div>
+          <div class="text-xs text-[#141414]/75 mt-1">Intensitas ${last.intensity}/5 • Energi ${last.energy} • ${last.time}</div>
+        `;
+      } else {
+        latestEl.innerHTML = `
+          <div class="text-2xl font-extrabold tracking-tight">Belum ada</div>
+          <div class="text-xs text-[#141414]/75 mt-1">Yuk mulai check-in 3-tap pertama untuk tanggal ini.</div>
+        `;
+      }
+
+      // Emotion distribution mini bars
+      const barsEl = document.getElementById('dash-emotion-bars');
+      const counts = FEELING_WHEEL.map(c => ({
+        label: c.label,
+        color: c.color,
+        count: todayCheckins.filter(x => x.coreId === c.id).length
+      }));
+      const maxC = Math.max(1, ...counts.map(c => c.count));
+      barsEl.innerHTML = counts.map(c => {
+        const pct = Math.max(12, Math.round((c.count / maxC) * 100));
+        return `
+          <div class="flex-1 flex flex-col items-center justify-end h-full" title="${c.label}: ${c.count}">
+            <div class="w-full rounded-t-lg transition-all" style="height:${c.count === 0 ? 10 : pct}%; background:${c.count === 0 ? 'rgba(20,20,20,0.14)' : c.color};"></div>
+            <div class="text-[9px] font-bold mt-1 truncate max-w-full">${c.label.slice(0, 3)}</div>
+          </div>`;
+      }).join('');
+
+      // Pink Card: Stats & Chart
+      if (todayCheckins.length > 0) {
+        const vals = todayCheckins.map(c => c.intensity);
+        const avg = (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
+        document.getElementById('stat-avg-intensity').textContent = avg;
+        document.getElementById('stat-min-intensity').textContent = Math.min(...vals);
+        document.getElementById('stat-max-intensity').textContent = Math.max(...vals);
+      } else {
+        document.getElementById('stat-avg-intensity').textContent = '-';
+        document.getElementById('stat-min-intensity').textContent = '-';
+        document.getElementById('stat-max-intensity').textContent = '-';
+      }
+      renderMoodChart(todayCheckins);
+
+      // Sage Card: Med summary
+      const medLogsToday = state.medLogs.filter(l => l.date === selectedDate);
+      const takenCount = medLogsToday.filter(l => l.status === 'diminum').length;
+      const pendingCount = Math.max(0, state.medications.length - takenCount);
+      const lowCount = state.medications.filter(m => Number(m.stock) <= 5).length;
+      document.getElementById('med-stat-taken').textContent = takenCount;
+      document.getElementById('med-stat-pending').textContent = pendingCount;
+      document.getElementById('med-stat-low').textContent = lowCount;
+
+      const dashMedList = document.getElementById('dash-med-list');
+      if (state.medications.length === 0) {
+        dashMedList.innerHTML = `<div class="text-xs text-[#141414]/75 bg-white/40 rounded-xl p-3">Belum ada jadwal obat. Tambahkan di tab Obat.</div>`;
+      } else {
+        dashMedList.innerHTML = state.medications.slice(0, 3).map(m => {
+          const log = medLogsToday.find(l => l.medId === m.id);
+          const isTaken = log && log.status === 'diminum';
+          return `
+            <div class="flex items-center justify-between gap-2 bg-white/60 rounded-2xl px-3.5 py-2.5">
+              <div class="min-w-0">
+                <div class="text-xs font-bold truncate">${m.name}</div>
+                <div class="text-[11px] text-[#141414]/70">${m.time} • Stok ${m.stock}</div>
+              </div>
+              <button data-take-med="${m.id}" class="pill-btn px-3 py-1 text-[11px] shrink-0 ${isTaken ? 'bg-[#141414] text-[#AAB870]' : 'bg-white text-[#141414]'}">
+                ${isTaken ? 'Sudah ✓' : 'Minum'}
+              </button>
+            </div>`;
+        }).join('');
+        dashMedList.querySelectorAll('[data-take-med]').forEach(btn => {
+          btn.addEventListener('click', () => toggleMedTaken(btn.dataset.takeMed, selectedDate));
+        });
+      }
+
+      // Periwinkle Card: Adaptive Activity
+      renderDashActivityCard();
+
+      // Recent Logs
+      const recEl = document.getElementById('dash-recent-logs');
+      if (todayCheckins.length === 0) {
+        recEl.innerHTML = `<div class="text-xs text-[#66635B] py-6 text-center">Belum ada catatan pada tanggal ini.</div>`;
+      } else {
+        recEl.innerHTML = todayCheckins.slice().reverse().map(c => {
+          const core = getCore(c.coreId);
+          const mid = core.children.find(m => m.id === c.midId);
+          const path = [c.leafLabel, mid?.label, core.label].filter(Boolean).join(' → ');
+          return `
+            <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[#F6F2E9]">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-3 h-10 rounded-full shrink-0" style="background:${core.color};"></div>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold truncate">${path}</div>
+                  <div class="text-[11px] text-[#66635B] truncate">${c.time} • Intensitas ${c.intensity}/5 • Energi ${c.energy}</div>
+                  ${c.note ? `<div class="text-[11px] text-[#444] mt-0.5 truncate">"${c.note}"</div>` : ''}
+                </div>
+              </div>
+              <button data-del-checkin="${c.id}" class="text-[#9A9891] hover:text-[#B43825] p-1 shrink-0" title="Hapus"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </div>`;
+        }).join('');
+        recEl.querySelectorAll('[data-del-checkin]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.checkins = state.checkins.filter(x => x.id !== btn.dataset.delCheckin);
+            saveState();
+            renderDashboard();
+            showToast('Catatan dihapus');
+          });
+        });
+      }
+
+      // Dark card: Next visit & trusted contact
+      document.getElementById('dash-next-visit').textContent = state.settings.nextVisitDate ? formatIndoDate(state.settings.nextVisitDate) : 'Belum diatur';
+      document.getElementById('dash-trusted-contact').textContent = state.settings.trustedContact
+        ? `Kontak tepercaya: ${state.settings.trustedContact}`
+        : 'Tambahkan kontak orang tepercaya di menu Pengaturan agar mudah dijangkau.';
+
+      // Right Column: Calendar & Timeline
+      renderCalendar();
+      renderTimeline(todayCheckins, medLogsToday);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderMoodChart(checkins) {
+      const ctx = document.getElementById('moodChart');
+      if (!ctx) return;
+      if (moodChart) moodChart.destroy();
+      const labels = checkins.length ? checkins.map(c => c.time) : ['08:00', '10:00', '12:00', '14:00'];
+      const data = checkins.length ? checkins.map(c => c.intensity) : [null, null, null, null];
+      const colors = checkins.length ? checkins.map(c => getCore(c.coreId).color) : '#141414';
+
+      moodChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Intensitas',
+            data,
+            borderColor: '#141414',
+            borderWidth: 2.5,
+            tension: 0.42,
+            fill: false,
+            pointRadius: 5,
+            pointHoverRadius: 7,
+            pointBackgroundColor: colors,
+            pointBorderColor: '#FFFFFF',
+            pointBorderWidth: 1.5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: {
+              min: 0.5,
+              max: 5.5,
+              ticks: { stepSize: 1, color: '#141414', font: { size: 10, weight: '600' } },
+              grid: { color: 'rgba(20,20,20,0.08)' }
+            },
+            x: {
+              ticks: { color: '#141414', font: { size: 10, weight: '600' } },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    }
+
+    function getLatestCheckin() {
+      const sorted = state.checkins.slice().sort((a, b) => (a.date + ' ' + a.time).localeCompare(b.date + ' ' + b.time));
+      return sorted.length ? sorted[sorted.length - 1] : null;
+    }
+
+    function scoreActivityForCheckin(act, checkin) {
+      if (!checkin) return 0;
+      let score = 0;
+      if (act.emotions.includes(checkin.coreId)) score += 3;
+      if (checkin.midId && act.mids && act.mids.includes(checkin.midId)) score += 4;
+      if (checkin.energy && act.energy === checkin.energy) score += 2;
+      return score;
+    }
+
+    function getMatchingActivities(loc, explicitCheckin = null) {
+      const latest = explicitCheckin || getLatestCheckin();
+      let list = loc && loc !== 'semua' ? ACTIVITIES_DB.filter(a => a.loc === loc) : ACTIVITIES_DB.slice();
+      if (latest) {
+        list = list
+          .map(a => ({ act: a, score: scoreActivityForCheckin(a, latest) }))
+          .filter(x => x.score >= 3)
+          .sort((a, b) => b.score - a.score)
+          .map(x => x.act);
+        if (list.length === 0) {
+          list = loc && loc !== 'semua' ? ACTIVITIES_DB.filter(a => a.loc === loc) : ACTIVITIES_DB.slice();
+        }
+      }
+      return { list, latest };
+    }
+
+    function renderDashActivityCard() {
+      const { list, latest } = getMatchingActivities(dashLoc);
+      const act = list[dashActIndex % list.length] || ACTIVITIES_DB[0];
+      const latestLabel = latest
+        ? [latest.leafLabel, getCore(latest.coreId).children.find(m => m.id === latest.midId)?.label, getCore(latest.coreId).label].filter(Boolean)[0]
+        : '';
+      document.getElementById('dash-act-reason').textContent = latest
+        ? `Dari check-in: ${latestLabel} (${getCore(latest.coreId).label})`
+        : `Pilihan ringan ${dashLoc === 'rumah' ? 'di rumah' : 'keluar rumah'}`;
+      document.getElementById('dash-activity-card').innerHTML = `
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#141414] text-white">${act.duration}</span>
+          <span class="text-[10px] font-semibold text-[#141414]/75">Energi ${act.energy}</span>
+        </div>
+        <div class="text-sm font-extrabold text-[#141414]">${act.title}</div>
+        <div class="text-xs text-[#141414]/80 mt-1 leading-relaxed">${act.desc}</div>
+        ${act.why ? `<div class="text-[11px] font-semibold text-[#141414]/75 mt-2 pt-2 border-t border-black/10">💡 ${act.why}</div>` : ''}
+      `;
+    }
+
+    function renderCalendar() {
+      const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      document.getElementById('cal-month-label').textContent = `${months[calMonth]} ${calYear}`;
+      const grid = document.getElementById('cal-grid');
+      const first = new Date(calYear, calMonth, 1);
+      const startDay = (first.getDay() + 6) % 7; // Monday = 0
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const today = todayISO();
+
+      let html = '';
+      for (let i = 0; i < startDay; i++) html += `<div></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const hasCheckin = state.checkins.some(c => c.date === iso);
+        const cls = ['cal-day'];
+        if (iso === today) cls.push('today');
+        if (iso === selectedDate) cls.push('selected');
+        html += `<button class="${cls.join(' ')}" data-iso="${iso}">${d}${hasCheckin ? `<span class="cal-dot bg-[#141414]"></span>` : ''}</button>`;
+      }
+      grid.innerHTML = html;
+      grid.querySelectorAll('[data-iso]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedDate = btn.dataset.iso;
+          renderDashboard();
+        });
+      });
+    }
+
+    function renderTimeline(checkins, medLogs) {
+      document.getElementById('timeline-date-label').textContent = selectedDate === todayISO() ? 'Hari ini' : formatIndoDate(selectedDate);
+      const items = [];
+      state.medications.forEach(m => {
+        const log = medLogs.find(l => l.medId === m.id);
+        items.push({
+          time: m.time,
+          type: 'med',
+          title: m.name,
+          sub: log && log.status === 'diminum' ? 'Sudah diminum ✓' : (log && log.status === 'terlewat' ? 'Terlewat' : 'Belum diminum'),
+          color: '#AAB870',
+          icon: 'pill'
+        });
+      });
+      checkins.forEach(c => {
+        const core = getCore(c.coreId);
+        const mid = core.children.find(m => m.id === c.midId);
+        items.push({
+          time: c.time,
+          type: 'emotion',
+          title: c.leafLabel || mid?.label || core.label,
+          sub: `${core.label} • Intensitas ${c.intensity}/5`,
+          color: core.bg,
+          dot: core.color,
+          icon: 'disc'
+        });
+      });
+      items.sort((a, b) => a.time.localeCompare(b.time));
+      const el = document.getElementById('daily-timeline');
+      if (items.length === 0) {
+        el.innerHTML = `<div class="text-xs text-[#66635B] py-6 text-center">Belum ada jadwal atau check-in.</div>`;
+        return;
+      }
+      el.innerHTML = items.map(it => `
+        <div class="flex items-start gap-3">
+          <div class="text-[11px] font-bold text-[#66635B] w-11 pt-2 shrink-0">${it.time}</div>
+          <div class="flex-1 rounded-2xl p-3 flex items-center gap-2.5" style="background:${it.color};">
+            <div class="w-7 h-7 rounded-full bg-white/80 flex items-center justify-center shrink-0">
+              <i data-lucide="${it.icon}" class="w-3.5 h-3.5" style="color:${it.dot || '#141414'}"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-bold truncate">${it.title}</div>
+              <div class="text-[11px] text-[#141414]/75 truncate">${it.sub}</div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 6. 3-TAP FEELING WHEEL VIEW (SPESIFIK -> MENENGAH -> EMOSI INTI)
+    // =========================================================================
+    function getAllLeaves() {
+      const items = [];
+      FEELING_WHEEL.forEach(c => {
+        c.children.forEach(m => {
+          m.leaves.forEach(leaf => {
+            items.push({ leaf, midId: m.id, midLabel: m.label, coreId: c.id, coreLabel: c.label, color: c.color, bg: c.bg, text: c.text });
+          });
+        });
+      });
+      return items;
+    }
+
+    function renderWheelStep1() {
+      // Optional quick group filter chips
+      const gf = document.getElementById('wheel-group-filters');
+      const filterOpts = [{ id: 'semua', label: 'Semua', color: '#141414' }, ...FEELING_WHEEL.map(c => ({ id: c.id, label: c.label, color: c.color }))];
+      gf.innerHTML = filterOpts.map(f => {
+        const active = wheelGroupFilter === f.id;
+        return `<button type="button" class="wg-chip pill-btn px-2.5 py-1 text-[11px] border ${active ? 'bg-[#141414] text-white border-[#141414]' : 'bg-[#F6F2E9] text-[#141414] border-black/10'}" data-grp="${f.id}">${f.label}</button>`;
+      }).join('');
+      gf.querySelectorAll('.wg-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          wheelGroupFilter = btn.dataset.grp;
+          renderWheelStep1();
+        });
+      });
+
+      const q = wheelSearch.trim().toLowerCase();
+      let leaves = getAllLeaves();
+      if (wheelGroupFilter !== 'semua') leaves = leaves.filter(x => x.coreId === wheelGroupFilter);
+      if (q) leaves = leaves.filter(x => x.leaf.toLowerCase().includes(q) || x.midLabel.toLowerCase().includes(q) || x.coreLabel.toLowerCase().includes(q));
+
+      const g1 = document.getElementById('wheel-grid-1');
+      if (leaves.length === 0) {
+        g1.innerHTML = `<div class="col-span-full text-xs text-[#66635B] py-4 text-center">Kata "${wheelSearch}" tidak ditemukan. Coba kata lain atau klik lewati ke emosi menengah.</div>`;
+      } else {
+        g1.innerHTML = leaves.map(it => {
+          const selected = selLeaf === it.leaf && selMid === it.midId && selCore === it.coreId;
+          return `
+            <button type="button" class="wheel-chip text-xs py-2.5 px-3 ${selected ? 'selected' : ''}" data-leaf="${it.leaf}" data-mid="${it.midId}" data-core="${it.coreId}" style="background:${it.bg}; color:${it.text};">
+              <div class="flex items-center justify-between gap-1">
+                <span class="truncate">${it.leaf}</span>
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${it.color};"></span>
+              </div>
+              <div class="text-[10px] font-medium opacity-70 truncate mt-0.5">${it.midLabel}</div>
+            </button>`;
+        }).join('');
+        g1.querySelectorAll('[data-leaf]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selLeaf = btn.dataset.leaf;
+            selMid = btn.dataset.mid;
+            selCore = btn.dataset.core;
+            renderWheelStep1();
+            renderWheelStep2();
+            renderWheelStep3();
+            updateWheelBreadcrumb();
+          });
+        });
+      }
+
+      const ct = document.getElementById('context-tags-grid');
+      ct.innerHTML = CONTEXT_TAGS.map(tag => `
+        <button type="button" class="ctx-tag pill-btn px-3 py-1.5 text-xs border ${selContexts.has(tag) ? 'bg-[#141414] text-white border-[#141414]' : 'bg-[#F6F2E9] text-[#141414] border-black/10'}" data-tag="${tag}">${tag}</button>
+      `).join('');
+      ct.querySelectorAll('.ctx-tag').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const t = btn.dataset.tag;
+          if (selContexts.has(t)) selContexts.delete(t); else selContexts.add(t);
+          btn.className = `ctx-tag pill-btn px-3 py-1.5 text-xs border ${selContexts.has(t) ? 'bg-[#141414] text-white border-[#141414]' : 'bg-[#F6F2E9] text-[#141414] border-black/10'}`;
+        });
+      });
+    }
+
+    function renderWheelStep2() {
+      const wrap = document.getElementById('wheel-step-2');
+      wrap.classList.remove('hidden');
+      const g2 = document.getElementById('wheel-grid-2');
+      // If a core is already detected from Tap 1, show its siblings first so user can confirm/adjust easily
+      let mids = [];
+      if (selCore) {
+        const core = getCore(selCore);
+        mids = core.children.map(m => ({ ...m, coreId: core.id, bg: core.bg, text: core.text, color: core.color }));
+      } else {
+        FEELING_WHEEL.forEach(c => {
+          c.children.forEach(m => mids.push({ ...m, coreId: c.id, bg: c.bg, text: c.text, color: c.color }));
+        });
+      }
+      g2.innerHTML = mids.map(m => `
+        <button type="button" class="wheel-chip text-xs ${selMid === m.id && selCore === m.coreId ? 'selected' : ''}" data-mid="${m.id}" data-core="${m.coreId}" style="background:${m.bg}; color:${m.text};">
+          <div class="flex items-center justify-between gap-1">
+            <span>${m.label}</span>
+            <span class="w-2.5 h-2.5 rounded-full" style="background:${m.color};"></span>
+          </div>
+        </button>
+      `).join('');
+      g2.querySelectorAll('[data-mid]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selMid = btn.dataset.mid;
+          selCore = btn.dataset.core;
+          // Clear leaf only if leaf does not belong to new mid
+          const core = getCore(selCore);
+          const midObj = core.children.find(x => x.id === selMid);
+          if (selLeaf && (!midObj || !midObj.leaves.includes(selLeaf))) selLeaf = null;
+          renderWheelStep1();
+          renderWheelStep2();
+          renderWheelStep3();
+          updateWheelBreadcrumb();
+        });
+      });
+    }
+
+    function renderWheelStep3() {
+      const wrap = document.getElementById('wheel-step-3');
+      if (!selMid && !selCore) { wrap.classList.add('hidden'); return; }
+      wrap.classList.remove('hidden');
+      const g3 = document.getElementById('wheel-grid-3');
+      g3.innerHTML = FEELING_WHEEL.map(c => `
+        <button type="button" class="wheel-chip ${selCore === c.id ? 'selected' : ''}" data-core="${c.id}" style="background:${c.bg}; color:${c.text};">
+          <div class="flex items-center justify-between">
+            <span>${c.label}</span>
+            <span class="w-3.5 h-3.5 rounded-full" style="background:${c.color};"></span>
+          </div>
+          <div class="text-[11px] font-medium opacity-75 mt-1">${selCore === c.id ? 'Terdeteksi / Terpilih ✓' : 'Ubah ke inti ini'}</div>
+        </button>
+      `).join('');
+      g3.querySelectorAll('[data-core]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const newCoreId = btn.dataset.core;
+          if (newCoreId !== selCore) {
+            selCore = newCoreId;
+            const newCore = getCore(newCoreId);
+            if (selMid && !newCore.children.some(m => m.id === selMid)) { selMid = null; selLeaf = null; }
+          }
+          renderWheelStep1();
+          renderWheelStep2();
+          renderWheelStep3();
+          updateWheelBreadcrumb();
+        });
+      });
+    }
+
+    function updateWheelBreadcrumb() {
+      const strip = document.getElementById('wheel-selection-strip');
+      if (!selCore && !selMid && !selLeaf) { strip.classList.add('hidden'); return; }
+      const core = selCore ? getCore(selCore) : null;
+      const mid = core ? core.children.find(m => m.id === selMid) : null;
+      strip.classList.remove('hidden');
+      document.getElementById('sel-path-text').textContent = [selLeaf, mid?.label, core?.label].filter(Boolean).join(' → ');
+
+      document.getElementById('step-pill-1').className = selLeaf ? 'px-3 py-1.5 rounded-full bg-[#141414] text-white font-semibold' : 'px-3 py-1.5 rounded-full bg-[#F6DA6E] text-[#141414] font-semibold';
+      document.getElementById('step-pill-2').className = selMid ? 'px-3 py-1.5 rounded-full bg-[#141414] text-white font-semibold' : 'px-3 py-1.5 rounded-full bg-[#F6DA6E] text-[#141414] font-semibold';
+      document.getElementById('step-pill-3').className = selCore ? 'px-3 py-1.5 rounded-full bg-[#141414] text-white font-semibold' : 'px-3 py-1.5 rounded-full bg-[#ECE7DB] text-[#66635B] font-semibold';
+    }
+
+    // =========================================================================
+    // 7. MEDICATIONS & SIDE EFFECTS VIEW
+    // =========================================================================
+    function toggleMedTaken(medId, dateIso, explicitStatus) {
+      const existingIdx = state.medLogs.findIndex(l => l.medId === medId && l.date === dateIso);
+      const med = state.medications.find(m => m.id === medId);
+      const newStatus = explicitStatus || (existingIdx >= 0 && state.medLogs[existingIdx].status === 'diminum' ? 'belum' : 'diminum');
+
+      if (existingIdx >= 0) {
+        const oldStatus = state.medLogs[existingIdx].status;
+        if (med) {
+          if (oldStatus !== 'diminum' && newStatus === 'diminum') med.stock = Math.max(0, Number(med.stock) - 1);
+          if (oldStatus === 'diminum' && newStatus !== 'diminum') med.stock = Number(med.stock) + 1;
+        }
+        state.medLogs[existingIdx].status = newStatus;
+        state.medLogs[existingIdx].loggedAt = nowTimeStr();
+      } else {
+        if (med && newStatus === 'diminum') med.stock = Math.max(0, Number(med.stock) - 1);
+        state.medLogs.push({ id: 'ml_' + Date.now(), medId, date: dateIso, status: newStatus, loggedAt: nowTimeStr() });
+      }
+      saveState();
+      if (currentView === 'dashboard') renderDashboard();
+      if (currentView === 'meds') renderMedsView();
+      showToast(newStatus === 'diminum' ? 'Obat tercatat sudah diminum ✓' : (newStatus === 'terlewat' ? 'Ditandai terlewat' : 'Status direset'));
+    }
+
+    function renderMedsView() {
+      const t = todayISO();
+      const grid = document.getElementById('meds-cards-grid');
+      if (state.medications.length === 0) {
+        grid.innerHTML = `<div class="bento-card bg-white p-6 text-center text-xs text-[#66635B] md:col-span-2">Belum ada jadwal obat. Klik "+ Tambah Jadwal Obat" di atas.</div>`;
+      } else {
+        grid.innerHTML = state.medications.map(m => {
+          const log = state.medLogs.find(l => l.medId === m.id && l.date === t);
+          const status = log ? log.status : 'belum';
+          const low = Number(m.stock) <= 5;
+          return `
+            <div class="bento-card bg-white p-5 flex flex-col justify-between gap-4">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-base font-extrabold">${m.name}</span>
+                    ${m.isExample ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-[#ECE7DB] font-semibold">Contoh</span>` : ''}
+                  </div>
+                  <div class="text-xs text-[#66635B] mt-1">${m.rule || 'Sesuai anjuran dokter'}</div>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button data-edit-med="${m.id}" class="p-1.5 rounded-full hover:bg-[#ECE7DB]" title="Edit"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                  <button data-del-med="${m.id}" class="p-1.5 rounded-full hover:bg-[#FDE4E1] text-[#B43825]" title="Hapus"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between text-xs">
+                <span class="px-3 py-1 rounded-full bg-[#F6F2E9] font-bold">⏰ ${m.time}</span>
+                <span class="px-3 py-1 rounded-full font-bold ${low ? 'bg-[#FDE4E1] text-[#8F2A1A]' : 'bg-[#E1F1EB] text-[#1C3B2F]'}">Sisa stok: ${m.stock}${low ? ' (Menipis)' : ''}</span>
+              </div>
+              <div class="flex gap-2">
+                <button data-status-med="${m.id}" data-status="diminum" class="pill-btn flex-1 py-2 text-xs ${status === 'diminum' ? 'bg-[#141414] text-[#F6DA6E]' : 'bg-[#AAB870] text-[#141414]'}">Sudah Diminum</button>
+                <button data-status-med="${m.id}" data-status="terlewat" class="pill-btn px-3 py-2 text-xs ${status === 'terlewat' ? 'bg-[#B43825] text-white' : 'bg-[#ECE7DB] text-[#141414]'}">Terlewat</button>
+              </div>
+            </div>`;
+        }).join('');
+
+        grid.querySelectorAll('[data-status-med]').forEach(b => b.addEventListener('click', () => toggleMedTaken(b.dataset.statusMed, t, b.dataset.status)));
+        grid.querySelectorAll('[data-del-med]').forEach(b => b.addEventListener('click', () => {
+          state.medications = state.medications.filter(x => x.id !== b.dataset.delMed);
+          saveState(); renderMedsView(); showToast('Jadwal obat dihapus');
+        }));
+        grid.querySelectorAll('[data-edit-med]').forEach(b => b.addEventListener('click', () => openMedModal(b.dataset.editMed)));
+      }
+
+      // Side effect tags
+      const seGrid = document.getElementById('side-effect-tags');
+      seGrid.innerHTML = SIDE_EFFECT_TAGS.map(tag => `
+        <button type="button" class="se-tag pill-btn px-3 py-1.5 text-xs border ${selSideEffects.has(tag) ? 'bg-[#141414] text-white border-[#141414]' : 'bg-[#F6F2E9] text-[#141414] border-black/10'}" data-se="${tag}">${tag}</button>
+      `).join('');
+      seGrid.querySelectorAll('.se-tag').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const s = btn.dataset.se;
+          if (selSideEffects.has(s)) selSideEffects.delete(s); else selSideEffects.add(s);
+          btn.className = `se-tag pill-btn px-3 py-1.5 text-xs border ${selSideEffects.has(s) ? 'bg-[#141414] text-white border-[#141414]' : 'bg-[#F6F2E9] text-[#141414] border-black/10'}`;
+        });
+      });
+
+      const seLog = document.getElementById('today-side-effects-log');
+      const todaySe = state.sideEffects.filter(x => x.date === t);
+      seLog.innerHTML = todaySe.length === 0
+        ? `<div class="text-xs text-[#66635B]">Belum ada catatan efek samping hari ini.</div>`
+        : todaySe.map(x => `
+            <div class="p-3 rounded-2xl bg-[#F6F2E9] text-xs flex justify-between items-start gap-2">
+              <div><strong>${x.time}</strong> — ${x.tags.join(', ')}${x.note ? ` • <em>"${x.note}"</em>` : ''}</div>
+              <button data-del-se="${x.id}" class="text-[#9A9891] hover:text-[#B43825]"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+            </div>`).join('');
+      seLog.querySelectorAll('[data-del-se]').forEach(b => b.addEventListener('click', () => {
+        state.sideEffects = state.sideEffects.filter(x => x.id !== b.dataset.delSe);
+        saveState(); renderMedsView();
+      }));
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openMedModal(editId = null) {
+      editingMedId = editId;
+      const m = editId ? state.medications.find(x => x.id === editId) : null;
+      document.getElementById('med-modal-title').textContent = m ? 'Edit Jadwal Obat' : 'Tambah Jadwal Obat';
+      document.getElementById('med-name').value = m ? m.name : '';
+      document.getElementById('med-time').value = m ? m.time : '08:00';
+      document.getElementById('med-stock').value = m ? m.stock : 14;
+      document.getElementById('med-rule').value = m ? m.rule : '';
+      document.getElementById('med-modal').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 8. ACTIVITIES VIEW
+    // =========================================================================
+    function renderActivitiesView() {
+      const latest = getLatestCheckin();
+      const labelEl = document.getElementById('act-emotion-label');
+      const toggleBtn = document.getElementById('btn-act-only-matched');
+      if (latest) {
+        const core = getCore(latest.coreId);
+        const mid = core.children.find(m => m.id === latest.midId);
+        const path = [latest.leafLabel, mid?.label, core.label].filter(Boolean).join(' → ');
+        labelEl.textContent = actOnlyMatched
+          ? `Disesuaikan dari emosimu: ${path} (Energi ${latest.energy})`
+          : `Menampilkan semua ide (emosi terakhirmu: ${path})`;
+      } else {
+        labelEl.textContent = 'Belum ada check-in emosi — menampilkan semua saran aktivitas';
+      }
+      toggleBtn.textContent = actOnlyMatched ? 'Fokus Emosi Terakhir: Aktif' : 'Fokus Emosi Terakhir: Mati';
+      toggleBtn.className = `pill-btn px-3 py-1 text-[11px] ${actOnlyMatched ? 'bg-[#141414] text-white' : 'bg-white text-[#141414]'}`;
+
+      let filtered = actOnlyMatched && latest ? getMatchingActivities(actFilterLoc, latest).list : ACTIVITIES_DB.slice();
+      if (actFilterLoc !== 'semua') filtered = filtered.filter(a => a.loc === actFilterLoc);
+      if (actFilterEnergy !== 'semua') filtered = filtered.filter(a => a.energy === actFilterEnergy);
+
+      const grid = document.getElementById('activities-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="bento-card bg-white p-6 text-center text-xs text-[#66635B] sm:col-span-2 lg:col-span-3">Tidak ada aktivitas dengan kombinasi filter ini. Coba matikan filter energi atau klik "Fokus Emosi Terakhir".</div>`;
+      } else {
+        grid.innerHTML = filtered.map(a => `
+          <div class="bento-card bg-white p-5 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full ${a.loc === 'rumah' ? 'bg-[#F6DA6E]' : 'bg-[#9FB5EA]'}">${a.loc === 'rumah' ? 'Di Rumah' : 'Keluar Rumah'}</span>
+                <span class="text-[11px] font-semibold text-[#66635B]">${a.duration} • Energi ${a.energy}</span>
+              </div>
+              <div class="text-sm font-extrabold">${a.title}</div>
+              <div class="text-xs text-[#66635B] mt-1 leading-relaxed">${a.desc}</div>
+              ${a.why ? `<div class="text-[11px] font-medium text-[#141414]/80 mt-2 pt-2 border-t border-black/10">💡 ${a.why}</div>` : ''}
+            </div>
+            <button data-do-act="${a.id}" class="pill-btn w-full py-2 bg-[#141414] text-white text-xs hover:bg-[#2E2E2B]">Sudah Dilakukan</button>
+          </div>`).join('');
+        grid.querySelectorAll('[data-do-act]').forEach(b => {
+          b.addEventListener('click', () => {
+            const act = ACTIVITIES_DB.find(x => x.id === b.dataset.doAct);
+            if (!act) return;
+            state.completedActivities.push({ id: 'ca_' + Date.now(), date: todayISO(), time: nowTimeStr(), title: act.title, loc: act.loc });
+            saveState(); renderActivitiesView(); showToast(`Keren! "${act.title}" tercatat ✓`);
+          });
+        });
+      }
+
+      const doneEl = document.getElementById('completed-activities-list');
+      const todayDone = state.completedActivities.filter(x => x.date === todayISO());
+      doneEl.innerHTML = todayDone.length === 0
+        ? `<div class="text-xs text-[#66635B]">Belum ada aktivitas yang ditandai selesai hari ini.</div>`
+        : todayDone.map(x => `<div class="p-2.5 rounded-xl bg-[#F6F2E9] text-xs flex justify-between"><span><strong>${x.title}</strong> (${x.loc === 'rumah' ? 'Di rumah' : 'Keluar'})</span><span class="text-[#66635B]">${x.time}</span></div>`).join('');
+    }
+
+    // =========================================================================
+    // 9. REPORT VIEW
+    // =========================================================================
+    function getReportData(days) {
+      const cutoff = new Date();
+      cutoff.setDate(cutoff.getDate() - (days - 1));
+      const cutoffISO = todayISO(cutoff);
+
+      const checkins = state.checkins.filter(c => c.date >= cutoffISO);
+      const medLogs = state.medLogs.filter(l => l.date >= cutoffISO);
+      const sideEffects = state.sideEffects.filter(s => s.date >= cutoffISO);
+      return { cutoffISO, checkins, medLogs, sideEffects };
+    }
+
+    function renderReportView() {
+      const { cutoffISO, checkins, medLogs, sideEffects } = getReportData(reportDays);
+      document.getElementById('report-period-label').textContent = `Periode: ${formatIndoDate(cutoffISO)} – ${formatIndoDate(todayISO())} (${reportDays} hari)`;
+      document.getElementById('report-next-visit').textContent = state.settings.nextVisitDate
+        ? `${formatIndoDate(state.settings.nextVisitDate)}${state.settings.doctorName ? ' • ' + state.settings.doctorName : ''}`
+        : 'Belum diatur';
+
+      document.getElementById('rep-total-checkins').textContent = checkins.length;
+
+      // Top emotion
+      const counts = {};
+      FEELING_WHEEL.forEach(c => counts[c.id] = 0);
+      checkins.forEach(c => counts[c.coreId] = (counts[c.coreId] || 0) + 1);
+      const sortedCore = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      document.getElementById('rep-top-emotion').textContent = sortedCore[0][1] > 0 ? getCore(sortedCore[0][0]).label : '-';
+
+      // Adherence
+      const taken = medLogs.filter(l => l.status === 'diminum').length;
+      const totalLogged = medLogs.length;
+      document.getElementById('rep-med-adherence').textContent = totalLogged > 0 ? `${Math.round((taken / totalLogged) * 100)}%` : '-%';
+
+      // Most vulnerable hour
+      const heavy = checkins.filter(c => ['takut', 'sedih', 'amarah', 'muak'].includes(c.coreId) && c.intensity >= 3);
+      if (heavy.length > 0) {
+        const hourMap = {};
+        heavy.forEach(c => { const h = c.time.slice(0, 2); hourMap[h] = (hourMap[h] || 0) + 1; });
+        const topH = Object.entries(hourMap).sort((a, b) => b[1] - a[1])[0][0];
+        document.getElementById('rep-vulnerable-hour').textContent = `${topH}:00`;
+      } else {
+        document.getElementById('rep-vulnerable-hour').textContent = '-';
+      }
+
+      // Report Chart
+      const ctx = document.getElementById('reportChart');
+      if (reportChart) reportChart.destroy();
+      reportChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: FEELING_WHEEL.map(c => c.label),
+          datasets: [{
+            data: FEELING_WHEEL.map(c => counts[c.id] || 0),
+            backgroundColor: FEELING_WHEEL.map(c => c.color),
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, ticks: { stepSize: 1 } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+
+      // Side effects
+      const seEl = document.getElementById('rep-side-effects');
+      if (sideEffects.length === 0) {
+        seEl.innerHTML = `<div class="text-[#66635B] p-3 rounded-xl bg-[#F6F2E9]">Tidak ada efek samping tercatat dalam periode ini.</div>`;
+      } else {
+        seEl.innerHTML = sideEffects.slice().reverse().map(s => `
+          <div class="p-3 rounded-xl bg-[#F6F2E9]">
+            <div class="font-bold">${formatIndoDate(s.date)} ${s.time}</div>
+            <div class="mt-0.5">${s.tags.join(', ')}${s.note ? ` — "${s.note}"` : ''}</div>
+          </div>`).join('');
+      }
+
+      // Table
+      const tb = document.getElementById('rep-table-body');
+      tb.innerHTML = checkins.slice().reverse().slice(0, 12).map(c => {
+        const core = getCore(c.coreId);
+        const mid = core.children.find(m => m.id === c.midId);
+        const path = [c.leafLabel, mid?.label, core.label].filter(Boolean).join(' → ');
+        return `
+          <tr class="border-b border-black/5">
+            <td class="py-2 pr-3 whitespace-nowrap">${formatIndoDate(c.date)} ${c.time}</td>
+            <td class="py-2 pr-3 font-semibold">${path}</td>
+            <td class="py-2 pr-3">${c.intensity}/5</td>
+            <td class="py-2 text-[#66635B]">${[...(c.contexts || []), c.note].filter(Boolean).join(' • ') || '-'}</td>
+          </tr>`;
+      }).join('') || `<tr><td colspan="4" class="py-4 text-center text-[#66635B]">Belum ada data check-in.</td></tr>`;
+    }
+
+    // =========================================================================
+    // 10. SETTINGS & COUNTDOWN
+    // =========================================================================
+    function renderSettingsView() {
+      document.getElementById('set-interval').value = String(state.settings.intervalMin);
+      document.getElementById('set-start-hour').value = state.settings.startHour;
+      document.getElementById('set-end-hour').value = state.settings.endHour;
+      document.getElementById('set-next-visit').value = state.settings.nextVisitDate || '';
+      document.getElementById('set-doctor-name').value = state.settings.doctorName || '';
+      document.getElementById('set-trusted-contact').value = state.settings.trustedContact || '';
+    }
+
+    function updateCountdown() {
+      const intervalMin = Number(state.settings.intervalMin) || 120;
+      document.getElementById('sidebar-interval-label').textContent = `Interval setiap ${intervalMin / 60} jam`;
+      document.getElementById('sidebar-quiet-badge').classList.toggle('hidden', !state.settings.quietMode);
+      document.getElementById('quiet-label').textContent = state.settings.quietMode ? 'Mode Tenang' : 'Mode Aktif';
+
+      if (state.settings.quietMode) {
+        document.getElementById('sidebar-countdown').textContent = 'Dijeda';
+        return;
+      }
+
+      const now = new Date();
+      const minsToday = now.getHours() * 60 + now.getMinutes();
+      const nextSlot = Math.ceil((minsToday + 0.01) / intervalMin) * intervalMin;
+      const diffSec = Math.max(0, nextSlot * 60 - (minsToday * 60 + now.getSeconds()));
+      const h = Math.floor(diffSec / 3600);
+      const m = Math.floor((diffSec % 3600) / 60);
+      const s = diffSec % 60;
+      document.getElementById('sidebar-countdown').textContent = `${h > 0 ? String(h).padStart(2, '0') + ':' : ''}${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    // =========================================================================
+    // 11. EVENT BINDINGS
+    // =========================================================================
+    function bindEvents() {
+      document.querySelectorAll('.nav-item, .mob-nav-btn, [data-goto]').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.view || btn.dataset.goto));
+      });
+      document.getElementById('btn-quick-checkin').addEventListener('click', () => switchView('checkin'));
+      document.getElementById('btn-sidebar-checkin').addEventListener('click', () => switchView('checkin'));
+      document.getElementById('btn-cal-checkin').addEventListener('click', () => switchView('checkin'));
+
+      document.getElementById('btn-toggle-quiet').addEventListener('click', () => {
+        state.settings.quietMode = !state.settings.quietMode;
+        saveState();
+        updateCountdown();
+        showToast(state.settings.quietMode ? 'Mode Tenang aktif — pengingat dijeda' : 'Mode Aktif kembali');
+      });
+
+      // Calendar nav
+      document.getElementById('cal-prev').addEventListener('click', () => {
+        calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderCalendar();
+      });
+      document.getElementById('cal-next').addEventListener('click', () => {
+        calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderCalendar();
+      });
+
+      // Dash activity controls
+      document.querySelectorAll('.dash-loc-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          dashLoc = btn.dataset.loc;
+          dashActIndex = 0;
+          document.querySelectorAll('.dash-loc-btn').forEach(b => {
+            const active = b.dataset.loc === dashLoc;
+            b.className = `dash-loc-btn px-2.5 py-1 rounded-full ${active ? 'bg-[#141414] text-white' : 'text-[#141414]'}`;
+          });
+          renderDashActivityCard();
+        });
+      });
+      document.getElementById('btn-dash-shuffle').addEventListener('click', () => { dashActIndex++; renderDashActivityCard(); });
+      document.getElementById('btn-dash-done-act').addEventListener('click', () => {
+        const { list } = getMatchingActivities(dashLoc);
+        const act = list[dashActIndex % list.length];
+        if (!act) return;
+        state.completedActivities.push({ id: 'ca_' + Date.now(), date: todayISO(), time: nowTimeStr(), title: act.title, loc: act.loc });
+        saveState(); showToast(`Mantap! "${act.title}" tercatat selesai ✓`);
+      });
+
+      // Wheel controls (Spesifik -> Menengah -> Inti)
+      document.getElementById('wheel-search-input').addEventListener('input', e => {
+        wheelSearch = e.target.value;
+        renderWheelStep1();
+      });
+      document.getElementById('btn-reset-wheel').addEventListener('click', () => {
+        selCore = null; selMid = null; selLeaf = null; selContexts.clear();
+        wheelSearch = ''; wheelGroupFilter = 'semua';
+        document.getElementById('wheel-search-input').value = '';
+        document.getElementById('input-checkin-note').value = '';
+        document.getElementById('wheel-step-2').classList.add('hidden');
+        document.getElementById('wheel-step-3').classList.add('hidden');
+        renderWheelStep1(); updateWheelBreadcrumb();
+      });
+      document.getElementById('btn-skip-step1').addEventListener('click', () => {
+        selLeaf = null;
+        renderWheelStep2();
+        document.getElementById('wheel-step-2').scrollIntoView({ behavior: 'smooth' });
+      });
+      document.getElementById('btn-stop-here').addEventListener('click', () => {
+        document.getElementById('checkin-details-card').scrollIntoView({ behavior: 'smooth' });
+      });
+      document.getElementById('btn-skip-step2').addEventListener('click', () => {
+        renderWheelStep3();
+        document.getElementById('wheel-step-3').scrollIntoView({ behavior: 'smooth' });
+      });
+      document.getElementById('btn-skip-step3').addEventListener('click', () => {
+        document.getElementById('checkin-details-card').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      const intLabels = { 1: 'Sangat Ringan', 2: 'Ringan', 3: 'Sedang', 4: 'Kuat', 5: 'Sangat Kuat' };
+      document.getElementById('input-intensity').addEventListener('input', e => {
+        const v = Number(e.target.value);
+        document.getElementById('intensity-display').textContent = `${v} / 5 — ${intLabels[v]}`;
+      });
+      document.querySelectorAll('.energy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selEnergy = btn.dataset.energy;
+          document.querySelectorAll('.energy-btn').forEach(b => b.classList.toggle('selected', b.dataset.energy === selEnergy));
+        });
+      });
+
+      document.getElementById('btn-save-checkin').addEventListener('click', () => {
+        if (!selCore) {
+          showToast('Pilih dulu minimal 1 emosi inti ya');
+          return;
+        }
+        const newEntry = {
+          id: 'c_' + Date.now(),
+          date: selectedDate,
+          time: document.getElementById('input-checkin-time').value || nowTimeStr(),
+          coreId: selCore,
+          midId: selMid,
+          leafLabel: selLeaf,
+          intensity: Number(document.getElementById('input-intensity').value),
+          energy: selEnergy,
+          contexts: Array.from(selContexts),
+          note: document.getElementById('input-checkin-note').value.trim()
+        };
+        state.checkins.push(newEntry);
+        saveState();
+        selCore = null; selMid = null; selLeaf = null; selContexts.clear();
+        wheelSearch = ''; wheelGroupFilter = 'semua';
+        document.getElementById('wheel-search-input').value = '';
+        document.getElementById('input-checkin-note').value = '';
+        document.getElementById('wheel-step-2').classList.add('hidden');
+        document.getElementById('wheel-step-3').classList.add('hidden');
+        renderWheelStep1();
+        updateWheelBreadcrumb();
+        openPostCheckinModal(newEntry);
+      });
+
+      // Meds modal
+      document.getElementById('btn-open-add-med').addEventListener('click', () => openMedModal(null));
+      document.getElementById('btn-close-med-modal').addEventListener('click', () => document.getElementById('med-modal').classList.add('hidden'));
+      document.getElementById('btn-cancel-med').addEventListener('click', () => document.getElementById('med-modal').classList.add('hidden'));
+      document.getElementById('btn-save-med').addEventListener('click', () => {
+        const name = document.getElementById('med-name').value.trim();
+        if (!name) { showToast('Isi nama obat terlebih dulu'); return; }
+        const obj = {
+          id: editingMedId || 'm_' + Date.now(),
+          name,
+          time: document.getElementById('med-time').value || '08:00',
+          stock: Math.max(0, Number(document.getElementById('med-stock').value) || 0),
+          rule: document.getElementById('med-rule').value.trim(),
+          isExample: false
+        };
+        if (editingMedId) {
+          const i = state.medications.findIndex(x => x.id === editingMedId);
+          if (i >= 0) state.medications[i] = obj;
+        } else {
+          state.medications.push(obj);
+        }
+        saveState();
+        document.getElementById('med-modal').classList.add('hidden');
+        renderMedsView();
+        showToast('Jadwal obat tersimpan ✓');
+      });
+
+      // Side effect save
+      document.getElementById('btn-save-side-effect').addEventListener('click', () => {
+        const note = document.getElementById('input-side-note').value.trim();
+        if (selSideEffects.size === 0 && !note) { showToast('Pilih tag atau tulis catatan dulu'); return; }
+        state.sideEffects.push({
+          id: 'se_' + Date.now(),
+          date: todayISO(),
+          time: nowTimeStr(),
+          tags: Array.from(selSideEffects),
+          note
+        });
+        selSideEffects.clear();
+        document.getElementById('input-side-note').value = '';
+        saveState(); renderMedsView(); showToast('Efek samping dicatat ✓');
+      });
+
+      // Post-checkin modal controls
+      document.getElementById('btn-close-post-modal').addEventListener('click', () => {
+        document.getElementById('post-checkin-modal').classList.add('hidden');
+        switchView('dashboard');
+      });
+      document.getElementById('btn-post-to-dashboard').addEventListener('click', () => {
+        document.getElementById('post-checkin-modal').classList.add('hidden');
+        switchView('dashboard');
+      });
+      document.getElementById('btn-post-to-activities').addEventListener('click', () => {
+        actOnlyMatched = true;
+        document.getElementById('post-checkin-modal').classList.add('hidden');
+        switchView('activities');
+      });
+      document.getElementById('btn-act-only-matched').addEventListener('click', () => {
+        actOnlyMatched = !actOnlyMatched;
+        renderActivitiesView();
+      });
+
+      // Activities filters
+      document.querySelectorAll('.act-filter-loc').forEach(btn => {
+        btn.addEventListener('click', () => {
+          actFilterLoc = btn.dataset.val;
+          document.querySelectorAll('.act-filter-loc').forEach(b => {
+            const a = b.dataset.val === actFilterLoc;
+            b.className = `act-filter-loc px-3 py-1.5 rounded-full ${a ? 'bg-[#141414] text-white' : 'text-[#141414]'}`;
+          });
+          renderActivitiesView();
+        });
+      });
+      document.querySelectorAll('.act-filter-energy').forEach(btn => {
+        btn.addEventListener('click', () => {
+          actFilterEnergy = btn.dataset.val;
+          document.querySelectorAll('.act-filter-energy').forEach(b => {
+            const a = b.dataset.val === actFilterEnergy;
+            b.className = `act-filter-energy px-3 py-1.5 rounded-full ${a ? 'bg-[#141414] text-white' : 'text-[#141414]'}`;
+          });
+          renderActivitiesView();
+        });
+      });
+      document.getElementById('btn-act-random').addEventListener('click', () => {
+        const pool = ACTIVITIES_DB.filter(a => (actFilterLoc === 'semua' || a.loc === actFilterLoc) && (actFilterEnergy === 'semua' || a.energy === actFilterEnergy));
+        if (!pool.length) return;
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        showToast(`Ide acak: ${pick.title} (${pick.duration})`);
+      });
+
+      // Report controls
+      document.querySelectorAll('.report-range-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          reportDays = Number(btn.dataset.days);
+          document.querySelectorAll('.report-range-btn').forEach(b => {
+            const a = Number(b.dataset.days) === reportDays;
+            b.className = `report-range-btn px-3.5 py-1.5 rounded-full ${a ? 'bg-[#141414] text-white' : 'text-[#141414]'}`;
+          });
+          renderReportView();
+        });
+      });
+      document.getElementById('btn-print-report').addEventListener('click', () => window.print());
+      document.getElementById('btn-copy-report').addEventListener('click', () => {
+        const { cutoffISO, checkins, medLogs, sideEffects } = getReportData(reportDays);
+        const taken = medLogs.filter(l => l.status === 'diminum').length;
+        const adh = medLogs.length ? `${Math.round((taken / medLogs.length) * 100)}%` : '-';
+        const lines = [
+          `RINGKASAN RUANGTENANG (${formatIndoDate(cutoffISO)} - ${formatIndoDate(todayISO())})`,
+          `Total check-in emosi: ${checkins.length}`,
+          `Kepatuhan obat tercatat: ${adh} (${taken}/${medLogs.length})`,
+          `Efek samping tercatat: ${sideEffects.map(s => s.tags.join(', ')).join(' | ') || 'Tidak ada'}`,
+          ``,
+          `Log terbaru:`,
+          ...checkins.slice(-8).map(c => `- ${c.date} ${c.time}: ${getCore(c.coreId).label}${c.leafLabel ? ' > ' + c.leafLabel : ''} (${c.intensity}/5) ${c.note ? '| ' + c.note : ''}`)
+        ];
+        copyTextSafe(lines.join('\n'));
+      });
+
+      // Settings
+      document.getElementById('btn-save-settings').addEventListener('click', () => {
+        state.settings.intervalMin = Number(document.getElementById('set-interval').value);
+        state.settings.startHour = document.getElementById('set-start-hour').value;
+        state.settings.endHour = document.getElementById('set-end-hour').value;
+        state.settings.nextVisitDate = document.getElementById('set-next-visit').value;
+        state.settings.doctorName = document.getElementById('set-doctor-name').value.trim();
+        state.settings.trustedContact = document.getElementById('set-trusted-contact').value.trim();
+        saveState(); updateCountdown(); showToast('Pengaturan tersimpan ✓');
+      });
+
+      document.getElementById('btn-set-pin').addEventListener('click', () => {
+        const p = document.getElementById('set-pin').value.trim();
+        state.settings.pin = p;
+        document.getElementById('set-pin').value = '';
+        saveState();
+        showToast(p ? 'PIN lokal diaktifkan ✓' : 'PIN lokal dihapus');
+      });
+
+      document.getElementById('btn-pin-unlock').addEventListener('click', () => {
+        const val = document.getElementById('pin-unlock-input').value.trim();
+        if (val === state.settings.pin) {
+          document.getElementById('pin-overlay').classList.add('hidden');
+          document.getElementById('pin-error').classList.add('hidden');
+        } else {
+          document.getElementById('pin-error').classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = `ruangtenang-backup-${todayISO()}.json`; a.click();
+        URL.revokeObjectURL(url);
+        showToast('Backup JSON diunduh');
+      });
+
+      document.getElementById('input-import-json').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (parsed.checkins && parsed.medications) {
+              state = parsed; saveState(); renderDashboard(); showToast('Backup berhasil dipulihkan ✓');
+            } else {
+              showToast('Format file tidak sesuai');
+            }
+          } catch (err) {
+            showToast('Gagal membaca file JSON');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('btn-open-reset').addEventListener('click', () => document.getElementById('reset-modal').classList.remove('hidden'));
+      document.getElementById('btn-cancel-reset').addEventListener('click', () => document.getElementById('reset-modal').classList.add('hidden'));
+      document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+        state = defaultState();
+        state.checkins = [];
+        state.medLogs = [];
+        state.sideEffects = [];
+        state.completedActivities = [];
+        saveState();
+        document.getElementById('reset-modal').classList.add('hidden');
+        switchView('dashboard');
+        showToast('Semua data telah dihapus');
+      });
+    }
+
+    function openPostCheckinModal(entry) {
+      const core = getCore(entry.coreId);
+      const mid = core.children.find(m => m.id === entry.midId);
+      const path = [entry.leafLabel, mid?.label, core.label].filter(Boolean).join(' → ');
+      document.getElementById('post-checkin-emotion-sub').textContent = `Dari emosi yang kamu catat: ${path} • Energi ${entry.energy}`;
+
+      const homePick = getMatchingActivities('rumah', entry).list[0];
+      const outPick = getMatchingActivities('luar', entry).list[0];
+      const picks = [homePick, outPick].filter(Boolean);
+
+      const box = document.getElementById('post-checkin-suggestions');
+      box.innerHTML = picks.map(a => `
+        <div class="bg-white rounded-2xl p-4 border border-black/10 flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full ${a.loc === 'rumah' ? 'bg-[#F6DA6E]' : 'bg-[#9FB5EA]'}">${a.loc === 'rumah' ? 'Di Rumah' : 'Keluar Rumah'}</span>
+            <span class="text-[11px] font-semibold text-[#66635B]">${a.duration} • Energi ${a.energy}</span>
+          </div>
+          <div class="text-sm font-extrabold">${a.title}</div>
+          <div class="text-xs text-[#66635B] leading-relaxed">${a.desc}</div>
+          ${a.why ? `<div class="text-[11px] font-medium text-[#141414]/80">💡 ${a.why}</div>` : ''}
+          <button data-post-done="${a.id}" class="pill-btn self-start px-3.5 py-1.5 bg-[#141414] text-white text-[11px] mt-1">Tandai Sudah Dilakukan</button>
+        </div>`).join('');
+      box.querySelectorAll('[data-post-done]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const act = ACTIVITIES_DB.find(x => x.id === btn.dataset.postDone);
+          if (!act) return;
+          state.completedActivities.push({ id: 'ca_' + Date.now(), date: todayISO(), time: nowTimeStr(), title: act.title, loc: act.loc });
+          saveState();
+          btn.textContent = 'Tercatat Selesai ✓';
+          btn.disabled = true;
+          btn.classList.add('opacity-70');
+          showToast(`"${act.title}" tercatat selesai ✓`);
+        });
+      });
+      document.getElementById('post-checkin-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Init
+    window.addEventListener('DOMContentLoaded', () => {
+      bindEvents();
+      if (state.settings.pin) {
+        document.getElementById('pin-overlay').classList.remove('hidden');
+      }
+      renderDashboard();
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+      if (window.lucide) lucide.createIcons();
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    });
+  </script>
+</body>
+</html>

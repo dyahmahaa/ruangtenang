@@ -1,0 +1,25 @@
+{
+  "name": "RuangTenang — Tracking Emosi & Obat",
+  "short_name": "RuangTenang",
+  "description": "Aplikasi pendamping harian untuk tracking emosi berbasis Feeling Wheel (Spesifik ke Inti), jadwal obat & efek samping, dan saran aktivitas adaptif.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6F2E9",
+  "theme_color": "#141414",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
