@@ -629,10 +629,12 @@
       <section id="view-report" class="view-section hidden">
         <div class="max-w-4xl mx-auto space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-3 no-print">
-            <div class="flex items-center gap-2 bg-white rounded-full p-1 border border-black/10 text-xs font-semibold">
-              <button class="report-range-btn px-3.5 py-1.5 rounded-full bg-[#141414] text-white" data-days="7">7 Hari</button>
-              <button class="report-range-btn px-3.5 py-1.5 rounded-full text-[#141414]" data-days="14">14 Hari</button>
-              <button class="report-range-btn px-3.5 py-1.5 rounded-full text-[#141414]" data-days="30">30 Hari</button>
+            <div class="flex flex-wrap items-center gap-1 bg-white rounded-full p-1 border border-black/10 text-xs font-semibold">
+              <button class="report-range-btn px-3 py-1.5 rounded-full text-[#141414]" data-days="1">1 Hari</button>
+              <button class="report-range-btn px-3 py-1.5 rounded-full text-[#141414]" data-days="3">3 Hari</button>
+              <button class="report-range-btn px-3 py-1.5 rounded-full bg-[#141414] text-white" data-days="7">7 Hari</button>
+              <button class="report-range-btn px-3 py-1.5 rounded-full text-[#141414]" data-days="14">14 Hari</button>
+              <button class="report-range-btn px-3 py-1.5 rounded-full text-[#141414]" data-days="30">30 Hari</button>
             </div>
             <div class="flex items-center gap-2">
               <button id="btn-copy-report" class="pill-btn px-4 py-2 bg-white border border-black/10 text-xs flex items-center gap-1.5 hover:bg-[#ECE7DB]">
@@ -673,6 +675,40 @@
               <div class="p-4 rounded-2xl bg-[#9FB5EA]">
                 <div id="rep-vulnerable-hour" class="text-lg font-extrabold">-</div>
                 <div class="text-[11px] font-semibold mt-0.5">Jam Paling Berat</div>
+              </div>
+            </div>
+
+            <!-- 3 Poin Siap Dibacakan ke Dokter -->
+            <div class="rounded-2xl bg-[#141414] text-white p-5 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs font-bold uppercase tracking-wider text-[#F6DA6E]">3 Poin Siap Dibacakan ke Dokter</div>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-white/80">Bahan diskusi kontrol</span>
+              </div>
+              <ol id="rep-doctor-points" class="list-decimal list-inside space-y-1.5 text-xs leading-relaxed text-white/95"></ol>
+            </div>
+
+            <!-- Pola 4 Blok Waktu -->
+            <div>
+              <h3 class="text-sm font-bold mb-2">Pola 4 Blok Waktu</h3>
+              <div id="rep-time-blocks" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+            </div>
+
+            <!-- Pemicu Teratas, Aktivitas Membantu & Perbandingan Hari Obat -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="p-4 rounded-2xl bg-[#F6F2E9] space-y-2">
+                <div class="text-xs font-extrabold">Pemicu Teratas</div>
+                <div class="text-[10px] text-[#66635B]">Tag konteks saat emosi berat (intensitas ≥ 4)</div>
+                <div id="rep-top-triggers" class="space-y-1.5 text-xs pt-1"></div>
+              </div>
+              <div class="p-4 rounded-2xl bg-[#F6F2E9] space-y-2">
+                <div class="text-xs font-extrabold">Aktivitas Paling Membantu</div>
+                <div class="text-[10px] text-[#66635B]">Perubahan intensitas sebelum vs sesudah</div>
+                <div id="rep-helpful-acts" class="space-y-1.5 text-xs pt-1"></div>
+              </div>
+              <div class="p-4 rounded-2xl bg-[#F6F2E9] space-y-2">
+                <div class="text-xs font-extrabold">Hari Obat vs Terlewat</div>
+                <div class="text-[10px] text-[#66635B]">Perbandingan netral untuk bahan konsultasi</div>
+                <div id="rep-med-compare" class="space-y-1.5 text-xs pt-1"></div>
               </div>
             </div>
 
@@ -1845,14 +1881,28 @@
       cutoff.setDate(cutoff.getDate() - (days - 1));
       const cutoffISO = todayISO(cutoff);
 
-      const checkins = state.checkins.filter(c => c.date >= cutoffISO);
-      const medLogs = state.medLogs.filter(l => l.date >= cutoffISO);
-      const sideEffects = state.sideEffects.filter(s => s.date >= cutoffISO);
-      return { cutoffISO, checkins, medLogs, sideEffects };
+      const checkins = state.checkins.filter(function(c){ return c.date >= cutoffISO; });
+      const medLogs = state.medLogs.filter(function(l){ return l.date >= cutoffISO; });
+      const sideEffects = state.sideEffects.filter(function(se){ return se.date >= cutoffISO; });
+      const doneActs = (state.completedActivities || []).filter(function(a){ return a.date >= cutoffISO; });
+      return { cutoffISO, checkins, medLogs, sideEffects, doneActs };
+    }
+
+    function timeToMinutes(tStr) {
+      const parts = String(tStr || '00:00').split(':');
+      return (Number(parts[0]) || 0) * 60 + (Number(parts[1]) || 0);
+    }
+
+    function getTimeBlock(tStr) {
+      const h = Number(String(tStr || '00:00').split(':')[0]) || 0;
+      if (h >= 5 && h <= 10) return 'Pagi';
+      if (h >= 11 && h <= 14) return 'Siang';
+      if (h >= 15 && h <= 18) return 'Sore';
+      return 'Malam';
     }
 
     function renderReportView() {
-      const { cutoffISO, checkins, medLogs, sideEffects } = getReportData(reportDays);
+      const { cutoffISO, checkins, medLogs, sideEffects, doneActs } = getReportData(reportDays);
       document.getElementById('report-period-label').textContent = `Periode: ${formatIndoDate(cutoffISO)} – ${formatIndoDate(todayISO())} (${reportDays} hari)`;
       document.getElementById('report-next-visit').textContent = state.settings.nextVisitDate
         ? `${formatIndoDate(state.settings.nextVisitDate)}${state.settings.doctorName ? ' • ' + state.settings.doctorName : ''}`
@@ -1920,6 +1970,120 @@
             <div class="mt-0.5">${s.tags.join(', ')}${s.note ? ` — "${s.note}"` : ''}</div>
           </div>`).join('');
       }
+
+      // --- 5 INSIGHTS (ringan & kompatibel HP lama) ---
+      var heavyIds = ['takut', 'sedih', 'amarah', 'muak'];
+
+      // (a) Pola 4 Blok Waktu
+      var blocksDef = [
+        { name: 'Pagi', sub: '05–10' },
+        { name: 'Siang', sub: '11–14' },
+        { name: 'Sore', sub: '15–18' },
+        { name: 'Malam', sub: '19–04' }
+      ];
+      var blockStats = blocksDef.map(function(b) {
+        var list = checkins.filter(function(c){ return getTimeBlock(c.time) === b.name; });
+        var avg = list.length ? (list.reduce(function(acc, c){ return acc + Number(c.intensity || 0); }, 0) / list.length).toFixed(1) : '-';
+        var heavyCount = list.filter(function(c){ return heavyIds.indexOf(c.coreId) >= 0 && Number(c.intensity) >= 3; }).length;
+        var bg = list.length === 0 ? '#F6F2E9' : (heavyCount / list.length >= 0.5 ? '#FDE4E1' : '#E1F1EB');
+        return '<div class="p-3 rounded-2xl" style="background:' + bg + ';">'
+          + '<div class="flex items-center justify-between text-xs font-extrabold"><span>' + b.name + '</span><span class="text-[10px] font-medium text-[#66635B]">' + b.sub + '</span></div>'
+          + '<div class="text-sm font-extrabold mt-1">' + avg + (avg !== '-' ? '/5' : '') + '</div>'
+          + '<div class="text-[10px] text-[#444]">' + list.length + ' check-in' + (heavyCount > 0 ? ' • ' + heavyCount + ' berat' : '') + '</div>'
+          + '</div>';
+      });
+      document.getElementById('rep-time-blocks').innerHTML = blockStats.join('');
+
+      // (b) Pemicu Teratas (Tag Konteks -> Emosi Berat >= 4; fallback >= 3 bila data sedikit)
+      var heavyForTrig = checkins.filter(function(c){ return heavyIds.indexOf(c.coreId) >= 0 && Number(c.intensity) >= 4; });
+      var trigThreshold = 4;
+      if (heavyForTrig.length === 0) {
+        heavyForTrig = checkins.filter(function(c){ return heavyIds.indexOf(c.coreId) >= 0 && Number(c.intensity) >= 3; });
+        trigThreshold = 3;
+      }
+      var trigMap = {};
+      heavyForTrig.forEach(function(c) {
+        (c.contexts || []).forEach(function(tag) {
+          trigMap[tag] = (trigMap[tag] || 0) + 1;
+        });
+      });
+      var sortedTrig = Object.keys(trigMap).map(function(k){ return [k, trigMap[k]]; }).sort(function(a, b){ return b[1] - a[1]; }).slice(0, 3);
+      var trigEl = document.getElementById('rep-top-triggers');
+      if (sortedTrig.length === 0) {
+        trigEl.innerHTML = '<div class="text-[#66635B]">Belum cukup data emosi berat bertag konteks pada periode ini.</div>';
+      } else {
+        trigEl.innerHTML = sortedTrig.map(function(it) {
+          return '<div class="flex items-center justify-between gap-2 bg-white rounded-xl px-2.5 py-1.5"><span class="font-semibold truncate">' + it[0] + '</span><span class="font-bold text-[#B43825] shrink-0">' + it[1] + '×</span></div>';
+        }).join('') + '<div class="text-[10px] text-[#66635B] pt-0.5">Basis: intensitas ≥ ' + trigThreshold + ' (' + heavyForTrig.length + ' catatan).</div>';
+      }
+
+      // (c) Efektivitas Aktivitas (Before vs After pada hari yang sama)
+      var actScore = {};
+      doneActs.forEach(function(a) {
+        var dayC = checkins.filter(function(c){ return c.date === a.date; }).sort(function(x, y){ return timeToMinutes(x.time) - timeToMinutes(y.time); });
+        var actMin = timeToMinutes(a.time);
+        var before = null, after = null;
+        for (var i = 0; i < dayC.length; i++) {
+          var cm = timeToMinutes(dayC[i].time);
+          if (cm <= actMin) before = dayC[i];
+          if (cm > actMin && !after) after = dayC[i];
+        }
+        if (!actScore[a.title]) actScore[a.title] = { count: 0, improved: 0, totalDrop: 0, compared: 0 };
+        actScore[a.title].count += 1;
+        if (before && after) {
+          var drop = Number(before.intensity) - Number(after.intensity);
+          actScore[a.title].compared += 1;
+          actScore[a.title].totalDrop += drop;
+          if (drop > 0) actScore[a.title].improved += 1;
+        }
+      });
+      var sortedActs = Object.keys(actScore).map(function(k){ return { title: k, info: actScore[k] }; })
+        .sort(function(a, b){ return (b.info.improved - a.info.improved) || (b.info.count - a.info.count); }).slice(0, 3);
+      var actEl = document.getElementById('rep-helpful-acts');
+      if (sortedActs.length === 0) {
+        actEl.innerHTML = '<div class="text-[#66635B]">Tandai aktivitas selesai setelah check-in untuk melihat pola mana yang paling menenangkan.</div>';
+      } else {
+        actEl.innerHTML = sortedActs.map(function(it) {
+          var detail = it.info.compared > 0
+            ? (it.info.improved > 0 ? 'Membantu ' + it.info.improved + '/' + it.info.compared + '×' : it.info.compared + '× dibanding')
+            : it.info.count + '× dilakukan';
+          return '<div class="flex items-center justify-between gap-2 bg-white rounded-xl px-2.5 py-1.5"><span class="font-semibold truncate">' + it.title + '</span><span class="font-bold text-[#1C3B2F] shrink-0">' + detail + '</span></div>';
+        }).join('');
+      }
+
+      // (d) Perbandingan Hari Obat Diminum vs Terlewat
+      var takenDates = {};
+      var missedDates = {};
+      medLogs.forEach(function(l) {
+        if (l.status === 'diminum') takenDates[l.date] = true;
+        if (l.status === 'terlewat') missedDates[l.date] = true;
+      });
+      var onTaken = checkins.filter(function(c){ return takenDates[c.date] && !missedDates[c.date]; });
+      var onMissed = checkins.filter(function(c){ return missedDates[c.date]; });
+      var avgTaken = onTaken.length ? (onTaken.reduce(function(a, c){ return a + Number(c.intensity); }, 0) / onTaken.length).toFixed(1) : null;
+      var avgMissed = onMissed.length ? (onMissed.reduce(function(a, c){ return a + Number(c.intensity); }, 0) / onMissed.length).toFixed(1) : null;
+      var medCmpEl = document.getElementById('rep-med-compare');
+      if (!avgTaken && !avgMissed) {
+        medCmpEl.innerHTML = '<div class="text-[#66635B]">Catat status obat (Diminum / Terlewat) beberapa hari agar perbandingan muncul.</div>';
+      } else {
+        medCmpEl.innerHTML =
+          '<div class="flex items-center justify-between bg-white rounded-xl px-2.5 py-1.5"><span class="font-semibold">Hari diminum</span><span class="font-bold">' + (avgTaken ? avgTaken + '/5 (' + onTaken.length + ' log)' : 'Belum ada') + '</span></div>'
+          + '<div class="flex items-center justify-between bg-white rounded-xl px-2.5 py-1.5"><span class="font-semibold">Hari ada terlewat</span><span class="font-bold">' + (avgMissed ? avgMissed + '/5 (' + onMissed.length + ' log)' : '0 hari ✓') + '</span></div>'
+          + '<div class="text-[10px] text-[#66635B] pt-0.5">Hanya data deskriptif untuk dibahas bersama psikiater.</div>';
+      }
+
+      // (e) 3 Poin Siap Dibacakan ke Dokter
+      var topEmName = sortedCore[0][1] > 0 ? getCore(sortedCore[0][0]).label : 'belum cukup data';
+      var vulnLabel = document.getElementById('rep-vulnerable-hour').textContent;
+      var topSeTags = {};
+      sideEffects.forEach(function(se){ (se.tags || []).forEach(function(t){ topSeTags[t] = (topSeTags[t] || 0) + 1; }); });
+      var topSeList = Object.keys(topSeTags).sort(function(a, b){ return topSeTags[b] - topSeTags[a]; }).slice(0, 2);
+      var pt1 = 'Dalam <strong>' + reportDays + ' hari terakhir</strong> (' + checkins.length + ' check-in), emosi paling sering adalah <strong>' + topEmName + '</strong>' + (vulnLabel !== '-' ? ', dengan jam terasa paling berat sekitar <strong>' + vulnLabel + '</strong>.' : '.');
+      var pt2 = 'Kepatuhan obat tercatat: <strong>' + document.getElementById('rep-med-adherence').textContent + '</strong>' + (topSeList.length ? ' • Efek samping yang muncul: <strong>' + topSeList.join(', ') + '</strong>.' : ' • Belum ada efek samping yang dicatat.');
+      var pt3 = sortedTrig.length
+        ? 'Pemicu konteks tersering: <strong>' + sortedTrig[0][0] + '</strong> (' + sortedTrig[0][1] + '×).' + (sortedActs.length ? ' Aktivitas yang paling sering membantu/dilakukan: <strong>' + sortedActs[0].title + '</strong>.' : '')
+        : 'Belum ada pola pemicu menonjol; catat tag konteks saat check-in berikutnya agar lebih jelas.';
+      document.getElementById('rep-doctor-points').innerHTML = '<li>' + pt1 + '</li><li>' + pt2 + '</li><li>' + pt3 + '</li>';
 
       // Table
       const tb = document.getElementById('rep-table-body');
@@ -2200,6 +2364,7 @@
           `Total check-in emosi: ${checkins.length}`,
           `Kepatuhan obat tercatat: ${adh} (${taken}/${medLogs.length})`,
           `Efek samping tercatat: ${sideEffects.map(s => s.tags.join(', ')).join(' | ') || 'Tidak ada'}`,
+          `Pola jam berat: ${document.getElementById('rep-vulnerable-hour').textContent}`,
           ``,
           `Log terbaru:`,
           ...checkins.slice(-8).map(c => `- ${c.date} ${c.time}: ${getCore(c.coreId).label}${c.leafLabel ? ' > ' + c.leafLabel : ''} (${c.intensity}/5) ${c.note ? '| ' + c.note : ''}`)

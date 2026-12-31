@@ -1,10 +1,10 @@
-# RuangTenang v4 (GitHub Pages PWA — Kompatibel HP Lama)
+# RuangTenang v5 (GitHub Pages PWA)
 
-Pembaruan v4 khusus untuk HP Android keluaran 2018 / browser versi lebih lama:
-- Menghapus sintaks JavaScript `?.` (*optional chaining*) yang bisa membuat halaman gagal tampil di Chrome versi lama.
-- Mengganti CSS `inset: 0`, `aspect-ratio: 1`, dan efek `backdrop-blur` agar lebih ringan & stabil.
-- Tetap mencakup tombol **Pengaturan (⚙️)** di pojok kanan atas HP, ikon bintang, dan layar loading otter.
-- Cache diperbarui ke `ruangtenang-v4`.
-
-## Cara Update di GitHub Pages
-Upload semua 7 file di ZIP ini ke root repository `ruangtenang` untuk menimpa versi sebelumnya.
+Pembaruan v5 (tetap ringan & kompatibel HP keluaran 2018):
+- Rentang waktu Laporan diperluas: **1 Hari / 3 Hari / 7 Hari / 14 Hari / 30 Hari**.
+- **3 Poin Siap Dibacakan ke Dokter** otomatis di bagian atas Laporan.
+- **Pola 4 Blok Waktu** (Pagi / Siang / Sore / Malam).
+- **Pemicu Teratas** (korelasi tag konteks saat emosi berat).
+- **Aktivitas Paling Membantu** (perbandingan intensitas sebelum vs sesudah).
+- **Perbandingan Hari Obat Diminum vs Terlewat** (deskriptif untuk bahan diskusi dengan psikiater).
+- Cache diperbarui ke `ruangtenang-v5`.
