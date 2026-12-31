@@ -25,6 +25,7 @@
     }
     * { box-sizing: border-box; }
     body {
+      -webkit-tap-highlight-color: transparent;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg-cream);
       color: var(--ink);
@@ -34,7 +35,7 @@
     .bento-card {
       border-radius: 24px;
       border: 1px solid rgba(20, 20, 20, 0.06);
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      transition: box-shadow 0.15s ease;
     }
     .bento-card:hover {
       box-shadow: 0 8px 24px rgba(20, 20, 20, 0.05);
@@ -91,7 +92,8 @@
     .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
     .scrollbar-thin::-webkit-scrollbar-thumb { background: #CFC8B8; border-radius: 999px; }
     .cal-day {
-      aspect-ratio: 1;
+      height: 36px;
+      width: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -121,7 +123,10 @@
     }
     #app-splash {
       position: fixed;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       z-index: 9999;
       background-color: #FFB974;
       background-image: url('./loading-bg.jpg');
@@ -225,7 +230,7 @@
   <!-- Main Area -->
   <div class="flex-1 flex flex-col min-w-0 pb-24 lg:pb-6">
     <!-- Top Bar -->
-    <header class="sticky top-0 z-20 bg-[#F6F2E9]/90 backdrop-blur border-b border-black/5 px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-3">
+    <header class="sticky top-0 z-20 bg-[#F6F2E9] border-b border-black/5 px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <div class="lg:hidden w-8 h-8 rounded-xl bg-[#141414] text-[#F6DA6E] flex items-center justify-center shrink-0">
           <i data-lucide="heart-handshake" class="w-4 h-4"></i>
@@ -237,11 +242,14 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0 no-print">
-        <button id="btn-toggle-quiet" class="pill-btn px-3 py-2 text-xs bg-white border border-black/10 text-[#141414] flex items-center gap-1.5 hover:bg-[#ECE7DB]">
+        <button id="btn-toggle-quiet" class="pill-btn px-2.5 py-2 text-xs bg-white border border-black/10 text-[#141414] flex items-center gap-1.5 hover:bg-[#ECE7DB]" title="Mode Tenang / Aktif">
           <i data-lucide="bell" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline" id="quiet-label">Mode Aktif</span>
         </button>
-        <button id="btn-quick-checkin" class="pill-btn px-4 py-2 text-xs bg-[#141414] text-white flex items-center gap-1.5 hover:bg-[#2E2E2B]">
+        <button id="btn-mobile-settings" data-view="settings" class="lg:hidden pill-btn p-2 bg-white border border-black/10 text-[#141414] flex items-center justify-center hover:bg-[#ECE7DB]" aria-label="Pengaturan" title="Pengaturan">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+        </button>
+        <button id="btn-quick-checkin" class="pill-btn px-3.5 py-2 text-xs bg-[#141414] text-white flex items-center gap-1.5 hover:bg-[#2E2E2B]">
           <i data-lucide="plus" class="w-3.5 h-3.5"></i>
           <span>Check-in</span>
         </button>
@@ -776,7 +784,7 @@
   </nav>
 
   <!-- Add/Edit Medication Modal -->
-  <div id="med-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="med-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl p-6 w-full max-w-md space-y-4">
       <div class="flex items-center justify-between">
         <h3 id="med-modal-title" class="text-lg font-extrabold">Tambah Jadwal Obat</h3>
@@ -1147,30 +1155,50 @@
       settings: ['Pengaturan & Privasi', 'Atur interval check-in, jadwal kontrol, dan backup data']
     };
 
+    function safeIcons() {
+      try { if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons(); } catch (e) {}
+    }
+
     function switchView(view) {
-      currentView = view;
-      document.querySelectorAll('.view-section').forEach(s => s.classList.add('hidden'));
-      const target = document.getElementById(`view-${view}`);
+      const safeView = VIEW_TITLES[view] ? view : 'dashboard';
+      currentView = safeView;
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`view-${safeView}`);
       if (target) target.classList.remove('hidden');
 
-      document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === safeView));
       document.querySelectorAll('.mob-nav-btn').forEach(b => {
-        const active = b.dataset.view === view;
+        const active = b.dataset.view === safeView;
         b.classList.toggle('text-[#F6DA6E]', active);
         b.classList.toggle('text-[#A8A6A0]', !active);
       });
+      const mobSetBtn = document.getElementById('btn-mobile-settings');
+      if (mobSetBtn) {
+        const onSet = safeView === 'settings';
+        mobSetBtn.classList.toggle('bg-[#141414]', onSet);
+        mobSetBtn.classList.toggle('text-[#F6DA6E]', onSet);
+        mobSetBtn.classList.toggle('bg-white', !onSet);
+        mobSetBtn.classList.toggle('text-[#141414]', !onSet);
+      }
 
-      const [t, s] = VIEW_TITLES[view] || VIEW_TITLES.dashboard;
+      const [t, sub] = VIEW_TITLES[safeView] || VIEW_TITLES.dashboard;
       document.getElementById('page-title').textContent = t;
-      document.getElementById('page-subtitle').textContent = s;
+      document.getElementById('page-subtitle').textContent = sub;
 
-      if (view === 'dashboard') renderDashboard();
-      if (view === 'checkin') { document.getElementById('input-checkin-time').value = nowTimeStr(); renderWheelStep1(); }
-      if (view === 'meds') renderMedsView();
-      if (view === 'activities') renderActivitiesView();
-      if (view === 'report') renderReportView();
-      if (view === 'settings') renderSettingsView();
-      if (window.lucide) lucide.createIcons();
+      // Always reset scroll position so shorter views never look blank on mobile
+      window.scrollTo(0, 0);
+
+      try {
+        if (safeView === 'dashboard') renderDashboard();
+        if (safeView === 'checkin') { document.getElementById('input-checkin-time').value = nowTimeStr(); renderWheelStep1(); }
+        if (safeView === 'meds') renderMedsView();
+        if (safeView === 'activities') renderActivitiesView();
+        if (safeView === 'report') renderReportView();
+        if (safeView === 'settings') renderSettingsView();
+      } catch (err) {
+        console.error('Render error:', err);
+      }
+      safeIcons();
     }
 
     // =========================================================================
@@ -1187,7 +1215,8 @@
       if (todayCheckins.length > 0) {
         const last = todayCheckins[todayCheckins.length - 1];
         const core = getCore(last.coreId);
-        const label = last.leafLabel || (last.midId ? (core.children.find(m => m.id === last.midId)?.label || core.label) : core.label);
+        const lastMid = last.midId ? core.children.find(function(m){ return m.id === last.midId; }) : null;
+        const label = last.leafLabel || (lastMid ? lastMid.label : core.label);
         latestEl.innerHTML = `
           <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold mb-1" style="background:${core.color}; color:#fff;">${core.label}</div>
           <div class="text-2xl font-extrabold tracking-tight leading-tight">${label}</div>
@@ -1274,7 +1303,7 @@
         recEl.innerHTML = todayCheckins.slice().reverse().map(c => {
           const core = getCore(c.coreId);
           const mid = core.children.find(m => m.id === c.midId);
-          const path = [c.leafLabel, mid?.label, core.label].filter(Boolean).join(' → ');
+          const path = [c.leafLabel, mid ? mid.label : '', core.label].filter(Boolean).join(' → ');
           return `
             <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[#F6F2E9]">
               <div class="flex items-center gap-3 min-w-0">
@@ -1312,8 +1341,8 @@
 
     function renderMoodChart(checkins) {
       const ctx = document.getElementById('moodChart');
-      if (!ctx) return;
-      if (moodChart) moodChart.destroy();
+      if (!ctx || typeof Chart === 'undefined') return;
+      try { if (moodChart) moodChart.destroy(); } catch (e) {}
       const labels = checkins.length ? checkins.map(c => c.time) : ['08:00', '10:00', '12:00', '14:00'];
       const data = checkins.length ? checkins.map(c => c.intensity) : [null, null, null, null];
       const colors = checkins.length ? checkins.map(c => getCore(c.coreId).color) : '#141414';
@@ -1390,7 +1419,7 @@
       const { list, latest } = getMatchingActivities(dashLoc);
       const act = list[dashActIndex % list.length] || ACTIVITIES_DB[0];
       const latestLabel = latest
-        ? [latest.leafLabel, getCore(latest.coreId).children.find(m => m.id === latest.midId)?.label, getCore(latest.coreId).label].filter(Boolean)[0]
+        ? [latest.leafLabel, (function(){ var mm = getCore(latest.coreId).children.find(function(m){ return m.id === latest.midId; }); return mm ? mm.label : ''; })(), getCore(latest.coreId).label].filter(Boolean)[0]
         : '';
       document.getElementById('dash-act-reason').textContent = latest
         ? `Dari check-in: ${latestLabel} (${getCore(latest.coreId).label})`
@@ -1454,7 +1483,7 @@
         items.push({
           time: c.time,
           type: 'emotion',
-          title: c.leafLabel || mid?.label || core.label,
+          title: c.leafLabel || (mid ? mid.label : core.label),
           sub: `${core.label} • Intensitas ${c.intensity}/5`,
           color: core.bg,
           dot: core.color,
@@ -1633,7 +1662,7 @@
       const core = selCore ? getCore(selCore) : null;
       const mid = core ? core.children.find(m => m.id === selMid) : null;
       strip.classList.remove('hidden');
-      document.getElementById('sel-path-text').textContent = [selLeaf, mid?.label, core?.label].filter(Boolean).join(' → ');
+      document.getElementById('sel-path-text').textContent = [selLeaf, mid ? mid.label : '', core ? core.label : ''].filter(Boolean).join(' → ');
 
       document.getElementById('step-pill-1').className = selLeaf ? 'px-3 py-1.5 rounded-full bg-[#141414] text-white font-semibold' : 'px-3 py-1.5 rounded-full bg-[#F6DA6E] text-[#141414] font-semibold';
       document.getElementById('step-pill-2').className = selMid ? 'px-3 py-1.5 rounded-full bg-[#141414] text-white font-semibold' : 'px-3 py-1.5 rounded-full bg-[#F6DA6E] text-[#141414] font-semibold';
@@ -1760,7 +1789,7 @@
       if (latest) {
         const core = getCore(latest.coreId);
         const mid = core.children.find(m => m.id === latest.midId);
-        const path = [latest.leafLabel, mid?.label, core.label].filter(Boolean).join(' → ');
+        const path = [latest.leafLabel, mid ? mid.label : '', core.label].filter(Boolean).join(' → ');
         labelEl.textContent = actOnlyMatched
           ? `Disesuaikan dari emosimu: ${path} (Energi ${latest.energy})`
           : `Menampilkan semua ide (emosi terakhirmu: ${path})`;
@@ -1856,8 +1885,9 @@
 
       // Report Chart
       const ctx = document.getElementById('reportChart');
-      if (reportChart) reportChart.destroy();
-      reportChart = new Chart(ctx, {
+      if (ctx && typeof Chart !== 'undefined') {
+        try { if (reportChart) reportChart.destroy(); } catch (e) {}
+        reportChart = new Chart(ctx, {
         type: 'bar',
         data: {
           labels: FEELING_WHEEL.map(c => c.label),
@@ -1877,6 +1907,7 @@
           }
         }
       });
+      }
 
       // Side effects
       const seEl = document.getElementById('rep-side-effects');
@@ -1895,7 +1926,7 @@
       tb.innerHTML = checkins.slice().reverse().slice(0, 12).map(c => {
         const core = getCore(c.coreId);
         const mid = core.children.find(m => m.id === c.midId);
-        const path = [c.leafLabel, mid?.label, core.label].filter(Boolean).join(' → ');
+        const path = [c.leafLabel, mid ? mid.label : '', core.label].filter(Boolean).join(' → ');
         return `
           <tr class="border-b border-black/5">
             <td class="py-2 pr-3 whitespace-nowrap">${formatIndoDate(c.date)} ${c.time}</td>
@@ -1943,7 +1974,7 @@
     // 11. EVENT BINDINGS
     // =========================================================================
     function bindEvents() {
-      document.querySelectorAll('.nav-item, .mob-nav-btn, [data-goto]').forEach(btn => {
+      document.querySelectorAll('.nav-item, .mob-nav-btn, [data-goto], #btn-mobile-settings').forEach(btn => {
         btn.addEventListener('click', () => switchView(btn.dataset.view || btn.dataset.goto));
       });
       document.getElementById('btn-quick-checkin').addEventListener('click', () => switchView('checkin'));
@@ -2251,7 +2282,7 @@
     function openPostCheckinModal(entry) {
       const core = getCore(entry.coreId);
       const mid = core.children.find(m => m.id === entry.midId);
-      const path = [entry.leafLabel, mid?.label, core.label].filter(Boolean).join(' → ');
+      const path = [entry.leafLabel, mid ? mid.label : '', core.label].filter(Boolean).join(' → ');
       document.getElementById('post-checkin-emotion-sub').textContent = `Dari emosi yang kamu catat: ${path} • Energi ${entry.energy}`;
 
       const homePick = getMatchingActivities('rumah', entry).list[0];
