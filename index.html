@@ -119,8 +119,44 @@
       main { padding: 0 !important; margin: 0 !important; max-width: 100% !important; }
       .bento-card { box-shadow: none !important; border: 1px solid #DDD !important; break-inside: avoid; }
     }
+    #app-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background-color: #FFB974;
+      background-image: url('./loading-bg.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 2rem 1.75rem 16vh;
+      text-align: center;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+      cursor: pointer;
+    }
+    #app-splash.splash-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    @keyframes splashPulse {
+      0%, 100% { transform: scale(1); opacity: 0.55; }
+      50% { transform: scale(1.25); opacity: 1; }
+    }
+    .splash-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #4A3525;
+      animation: splashPulse 1.2s ease-in-out infinite;
+    }
+    .splash-dot:nth-child(2) { animation-delay: 0.2s; }
+    .splash-dot:nth-child(3) { animation-delay: 0.4s; }
   </style>
-  <meta name="theme-color" content="#141414" />
+  <meta name="theme-color" content="#FFB974" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="RuangTenang" />
@@ -128,6 +164,22 @@
   <link rel="apple-touch-icon" href="./icon-192.png" />
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row">
+
+  <!-- Otter Loading Intro Screen -->
+  <div id="app-splash" aria-label="Layar pembuka RuangTenang" title="Ketuk untuk masuk langsung">
+    <div class="max-w-xs sm:max-w-sm space-y-2.5">
+      <div class="text-xl sm:text-2xl font-extrabold tracking-tight text-[#3B2618]">ruangtenang</div>
+      <p id="splash-quote" class="text-xs sm:text-sm font-medium leading-relaxed text-[#4A3525]/90">
+        Pelan-pelan saja hari ini, kamu sudah melakukan yang terbaik.
+      </p>
+      <div class="flex items-center justify-center gap-1.5 pt-2">
+        <span class="splash-dot"></span>
+        <span class="splash-dot"></span>
+        <span class="splash-dot"></span>
+      </div>
+      <div class="text-[10px] font-medium text-[#4A3525]/60 pt-1">Ketuk layar untuk lewati</div>
+    </div>
+  </div>
 
   <!-- Desktop Sidebar (Intelly Style) -->
   <aside class="hidden lg:flex flex-col w-64 shrink-0 bg-[#141414] text-white p-5 justify-between sticky top-0 h-screen">
@@ -2235,7 +2287,36 @@
     }
 
     // Init
+    const SPLASH_QUOTES = [
+      'Pelan-pelan saja hari ini, kamu sudah melakukan yang terbaik.',
+      'Tarik napas dulu. Apa pun yang kamu rasakan hari ini, itu valid.',
+      'Satu langkah kecil tetap berarti. Kamu tidak sendirian.',
+      'Tidak apa-apa kalau hari ini terasa berat. Istirahat juga bagian dari proses.',
+      'Terima kasih sudah meluangkan waktu untuk merawat dirimu sendiri.',
+      'Hari yang pelan tetap hari yang berharga.'
+    ];
+
+    function initSplashScreen() {
+      const splash = document.getElementById('app-splash');
+      const quoteEl = document.getElementById('splash-quote');
+      if (!splash) return;
+      if (quoteEl) {
+        const pick = SPLASH_QUOTES[Math.floor(Math.random() * SPLASH_QUOTES.length)];
+        quoteEl.textContent = pick;
+      }
+      const hide = () => {
+        splash.classList.add('splash-hidden');
+        setTimeout(() => { splash.style.display = 'none'; }, 650);
+      };
+      const timer = setTimeout(hide, 2400);
+      splash.addEventListener('click', () => {
+        clearTimeout(timer);
+        hide();
+      }, { once: true });
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
+      initSplashScreen();
       bindEvents();
       if (state.settings.pin) {
         document.getElementById('pin-overlay').classList.remove('hidden');

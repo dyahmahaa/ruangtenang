@@ -1,21 +1,13 @@
-# RuangTenang (GitHub Pages PWA)
+# RuangTenang v2 (GitHub Pages PWA)
 
-Paket siap unggah ke GitHub Pages agar **RuangTenang** bisa di-install ke layar utama HP.
+Pembaruan v2:
+- **Ikon Aplikasi:** ilustrasi bintang & kucing hitam (`icon-192.png` & `icon-512.png`).
+- **Layar Loading Intro:** latar belakang otter (`loading-bg.jpg`) dengan teks **ruangtenang** dan kalimat penyemangat singkat acak sebelum masuk ke Beranda (bisa diketuk untuk langsung lewati).
+- **Cache diperbarui** (`ruangtenang-v2`) di `sw.js`.
 
-## Isi File
-- `index.html` — Aplikasi utama (Roda Emosi Spesifik -> Inti, Obat & Efek Samping, Aktivitas Adaptif, Laporan Dokter)
-- `manifest.json` — Konfigurasi PWA untuk layar utama HP
-- `sw.js` — Service Worker ringan untuk caching shell aplikasi
-- `icon-192.png` & `icon-512.png` — Ikon aplikasi
-
-## Cara Deploy ke GitHub Pages
-1. Buat repository baru di GitHub (misal `ruangtenang`, boleh **Public** untuk GitHub Pages gratis).
-2. Upload **semua 5 file** di folder ini langsung ke root repository (`Add file` -> `Upload files` -> `Commit changes`).
-3. Buka tab **Settings** -> **Pages** -> pada bagian *Build and deployment*:
-   - Source: **Deploy from a branch**
-   - Branch: **main** / folder **/ (root)** -> klik **Save**.
-4. Tunggu ~1 menit, lalu buka link `https://<username>.github.io/ruangtenang/` di HP:
-   - **Android (Chrome):** Menu `⋮` -> **Instal aplikasi / Tambahkan ke layar utama**
-   - **iPhone (Safari):** Ikon **Bagikan** -> **Tambah ke Layar Utama**
-
-> Catatan privasi: Semua catatan emosi dan obat tersimpan **lokal di browser HP kamu**, tidak dikirim ke server GitHub. Repo GitHub hanya menyimpan kode aplikasi kosongnya.
+## Cara Update di GitHub Pages
+1. Ekstrak semua file di ZIP ini.
+2. Buka repository `ruangtenang` di GitHub -> klik **Add file → Upload files**.
+3. Seret semua 7 file (`index.html`, `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`, `loading-bg.jpg`, `README.md`) untuk **menimpa file lama**, lalu klik **Commit changes**.
+4. Tunggu ~1 menit.
+5. Di HP Android: **hapus ikon lama** dari layar utama, buka ulang link GitHub Pages di Chrome, lalu pilih **Instal aplikasi / Tambahkan ke layar utama** agar ikon bintang barunya ikut terpasang.
