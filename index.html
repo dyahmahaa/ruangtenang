@@ -1942,7 +1942,7 @@
               <div class="text-xs font-bold truncate">${it.title}</div>
               <div class="text-[11px] text-[#141414]/75 ${it.type === 'journal' ? 'whitespace-pre-wrap break-words' : 'truncate'}">${it.sub}</div>
             </div>
-            ${it.type === 'journal' ? '<button type="button" onclick="deleteJournalEntry('' + it.journalId + '')" title="Hapus catatan" style="background:transparent;border:none;color:#57534E;font-size:15px;padding:4px 6px;cursor:pointer;line-height:1;">&times;</button>' : ''}
+            ${it.type === 'journal' ? '<button type="button" onclick="deleteJournalEntry(\'' + it.journalId + '\')" title="Hapus catatan" style="background:transparent;border:none;color:#57534E;font-size:15px;padding:4px 6px;cursor:pointer;line-height:1;">&times;</button>' : ''}
           </div>
         </div>
       `).join('');
