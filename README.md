@@ -1,15 +1,14 @@
-# RuangTenang v13 (GitHub Pages PWA — Warm High-Contrast Muted & Catatan Bebas)
+# RuangTenang v14 (GitHub Pages PWA — 6 Emosi Awal + Warm High-Contrast Muted)
 
-Pembaruan v13 (tetap ringan & kompatibel penuh HP keluaran 2018):
-- **Palet 7 Emosi Inti *Warm High-Contrast Muted*** yang selaras dengan suasana pastel hangat awal aplikasi:
-  - Buruk (*Bad*): Hijau Sage Gelap `#5C7A4A` (pastel `#DCE7CB`)
-  - Takut (*Fearful*): Terracotta Hangat `#D46A34` (pastel `#FCE2D2`)
-  - Amarah (*Angry*): Merah Bata `#B83B3B` (pastel `#F7D6D6`)
-  - Muak (*Disgusted*): Abu Hangat `#57534E` (pastel `#E5E3DF`)
-  - Sedih (*Sad*): Biru Denim `#3B679E` (pastel `#D9E6F5`)
-  - Bahagia (*Happy*): Kuning Mustard `#C4920B` (pastel `#FCEEA6`)
-  - Heran (*Surprised*): Ungu Plum `#8452A6` (pastel `#EDE0F5`)
-- **Highlight Kalender Beranda Solid + Angka Putih Tebal:** Warna utama di kalender kini 100% sama persis dengan warna utama di Roda Emosi agar asosiasi warna langsung terbaca.
-- **Tombol Mengambang (*FAB*) `Tulis Bebas`:** Ikon pensil bulat mungil di pojok kanan bawah (dengan pop-up modal ringan) untuk menulis keluh kesah tanpa perlu memilih emosi atau tag konteks, otomatis tampil & bisa dihapus di *Lini Masa Harian*.
-- **Jarak tipis di dasar halaman (`56px`)** agar baris terakhir *Lini Masa* tidak tertutup tombol mengambang saat di-scroll mentok.
-- Cache diperbarui ke `ruangtenang-v13`.
+Pembaruan v14 (tetap ringan & kompatibel penuh HP keluaran 2018):
+- **Kembali ke Roda 6 Emosi Inti awal (Dr. Gloria Willcox)** dalam Bahasa Indonesia: **Amarah**, **Muak**, **Sedih**, **Bahagia**, **Heran**, dan **Takut** (tanpa kategori *Buruk*).
+- **Palet *Warm High-Contrast Muted*** tetap dipertahankan agar jelas & selaras dengan tema hangat aplikasi:
+  - Amarah: Merah Bata `#B83B3B` (pastel `#F7D6D6`)
+  - Muak: Abu Hangat `#57534E` (pastel `#E5E3DF`)
+  - Sedih: Biru Denim `#3B679E` (pastel `#D9E6F5`)
+  - Bahagia: Kuning Mustard `#C4920B` (pastel `#FCEEA6`)
+  - Heran: Ungu Plum `#8452A6` (pastel `#EDE0F5`)
+  - Takut: Terracotta Hangat `#D46A34` (pastel `#FCE2D2`)
+- **Highlight Kalender Beranda Solid + Angka Putih Tebal** tetap sama seperti v13-fix (konsisten 100% dengan warna utama di Roda Emosi).
+- **Tombol Mengambang (*FAB*) `Tulis Bebas`** beserta perbaikan *syntax error* tombol hapus catatan dari v13-fix tetap utuh.
+- Cache diperbarui ke `ruangtenang-v14`.

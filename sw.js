@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ruangtenang-v13-fix';
+const CACHE_NAME = 'ruangtenang-v14';
 const APP_SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './loading-bg.jpg'];
 
 self.addEventListener('install', (event) => {

@@ -1125,79 +1125,69 @@
     // =========================================================================
     const FEELING_WHEEL = [
       {
-        id: 'buruk', label: 'Buruk', color: '#5C7A4A', bg: '#DCE7CB', text: '#1C2914',
-        children: [
-          { id: 'bosan', label: 'Bosan', leaves: ['Acuh tak acuh', 'Apatis'] },
-          { id: 'sibuk', label: 'Sibuk', leaves: ['Tertekan', 'Terburu-buru'] },
-          { id: 'stres', label: 'Stres', leaves: ['Kewalahan', 'Di luar kendali'] },
-          { id: 'lelah', label: 'Lelah', leaves: ['Mengantuk', 'Tidak fokus'] }
-        ]
-      },
-      {
-        id: 'takut', label: 'Takut', color: '#D46A34', bg: '#FCE2D2', text: '#4A1F0A',
-        children: [
-          { id: 'ketakutan', label: 'Ketakutan', leaves: ['Tak berdaya', 'Ngeri'] },
-          { id: 'cemas', label: 'Cemas', leaves: ['Kewalahan', 'Khawatir'] },
-          { id: 'tidak_aman', label: 'Tidak aman', leaves: ['Tidak memadai', 'Rendah diri'] },
-          { id: 'lemah', label: 'Lemah', leaves: ['Tidak berharga', 'Tidak berarti'] },
-          { id: 'ditolak', label: 'Ditolak', leaves: ['Terasingkan', 'Tertekan berat'] },
-          { id: 'terancam', label: 'Terancam', leaves: ['Gugup', 'Terekspos'] }
-        ]
-      },
-      {
         id: 'amarah', label: 'Amarah', color: '#B83B3B', bg: '#F7D6D6', text: '#471010',
         children: [
-          { id: 'kecewa_amarah', label: 'Kecewa', leaves: ['Dikhianati', 'Mendendam'] },
-          { id: 'terhina', label: 'Terhina', leaves: ['Tidak dihargai', 'Diejek'] },
-          { id: 'pahit', label: 'Pahit', leaves: ['Geram', 'Dilanggar batasnya'] },
-          { id: 'marah', label: 'Marah', leaves: ['Murka', 'Cemburu'] },
-          { id: 'agresif', label: 'Agresif', leaves: ['Terpancing', 'Bermusuhan'] },
-          { id: 'frustasi', label: 'Frustasi', leaves: ['Berang', 'Jengkel'] },
-          { id: 'renggang', label: 'Renggang', leaves: ['Menarik diri', 'Mati rasa'] },
-          { id: 'kritis', label: 'Kritis', leaves: ['Skeptis', 'Meremehkan'] }
+          { id: 'kritis', label: 'Kritis', leaves: ['Sarkastik', 'Keraguan'] },
+          { id: 'renggang', label: 'Renggang', leaves: ['Curiga', 'Menarik Diri'] },
+          { id: 'frustasi', label: 'Frustasi', leaves: ['Jengkel', 'Geram'] },
+          { id: 'agresif', label: 'Agresif', leaves: ['Bermusuhan', 'Terpancing'] },
+          { id: 'murka', label: 'Murka', leaves: ['Berang', 'Meluap'] },
+          { id: 'penuh_benci', label: 'Penuh Benci', leaves: ['Menyalahi', 'Sakit Hati'] },
+          { id: 'terancam', label: 'Terancam', leaves: ['Cemburu', 'Tidak Aman'] },
+          { id: 'sakit', label: 'Sakit', leaves: ['Hancur', 'Malu'] }
         ]
       },
       {
         id: 'muak', label: 'Muak', color: '#57534E', bg: '#E5E3DF', text: '#1C1917',
         children: [
-          { id: 'tidak_setuju', label: 'Tidak setuju', leaves: ['Menghakimi', 'Malu'] },
-          { id: 'kecewa_muak', label: 'Kecewa berat', leaves: ['Tercengang jijik', 'Memberontak'] },
-          { id: 'buruk_sekali', label: 'Buruk sekali', leaves: ['Mual', 'Menjijikkan'] },
-          { id: 'menjauh', label: 'Menjauh', leaves: ['Ngeri', 'Ragu-ragu'] }
+          { id: 'ketidaksetujuan', label: 'Ketidaksetujuan', leaves: ['Menghakimi', 'Kebencian'] },
+          { id: 'kekecewaan', label: 'Kekecewaan', leaves: ['Menentang', 'Memberontak'] },
+          { id: 'tak_menyenangkan', label: 'Tak Menyenangkan', leaves: ['Menjijikan', 'Sangat Benci'] },
+          { id: 'penghindaran', label: 'Penghindaran', leaves: ['Keengganan', 'Kebimbangan'] }
         ]
       },
       {
         id: 'sedih', label: 'Sedih', color: '#3B679E', bg: '#D9E6F5', text: '#12263F',
         children: [
-          { id: 'kesepian', label: 'Kesepian', leaves: ['Terisolasi', 'Ditinggalkan'] },
-          { id: 'rentan', label: 'Rentan', leaves: ['Merasa jadi korban', 'Rapuh'] },
-          { id: 'putus_asa', label: 'Putus asa', leaves: ['Berduka', 'Tak berdaya'] },
-          { id: 'rasa_bersalah', label: 'Bersalah', leaves: ['Malu', 'Penuh sesal'] },
-          { id: 'murung', label: 'Murung', leaves: ['Kosong', 'Rendah diri'] },
-          { id: 'sakit_hati', label: 'Sakit hati', leaves: ['Kecewa', 'Malu'] }
+          { id: 'rasa_bersalah', label: 'Rasa Bersalah', leaves: ['Penuh Sesal', 'Memalukan'] },
+          { id: 'ditinggalkan', label: 'Ditinggalkan', leaves: ['Diabaikan', 'Menjadi Korban'] },
+          { id: 'putus_asa', label: 'Putus Asa', leaves: ['Tidak Berdaya', 'Kerentanan'] },
+          { id: 'murung', label: 'Murung', leaves: ['Rendah Diri', 'Kekosongan'] },
+          { id: 'kesepian', label: 'Kesepian', leaves: ['Ditelantarkan', 'Dikucilkan'] },
+          { id: 'bosan', label: 'Bosan', leaves: ['Apatis', 'Acuh Tak Acuh'] }
         ]
       },
       {
         id: 'bahagia', label: 'Bahagia', color: '#C4920B', bg: '#FCEEA6', text: '#3F2E02',
         children: [
-          { id: 'ceria', label: 'Ceria', leaves: ['Bersemangat', 'Usil'] },
-          { id: 'puas', label: 'Puas', leaves: ['Bebas', 'Gembira'] },
-          { id: 'tertarik', label: 'Tertarik', leaves: ['Ingin tahu', 'Penasaran'] },
-          { id: 'bangga', label: 'Bangga', leaves: ['Berhasil', 'Percaya diri'] },
-          { id: 'diterima', label: 'Diterima', leaves: ['Dihormati', 'Dihargai'] },
-          { id: 'kuat', label: 'Kuat', leaves: ['Berani', 'Kreatif'] },
-          { id: 'damai', label: 'Damai', leaves: ['Penuh kasih', 'Bersyukur'] },
-          { id: 'percaya', label: 'Percaya', leaves: ['Peka', 'Akrab'] },
-          { id: 'optimis', label: 'Optimis', leaves: ['Penuh harapan', 'Terinspirasi'] }
+          { id: 'optimis', label: 'Optimis', leaves: ['Terinspirasi', 'Terbuka'] },
+          { id: 'akrab', label: 'Akrab', leaves: ['Ceria', 'Peka'] },
+          { id: 'tenteram', label: 'Tenteram', leaves: ['Penuh Harapan', 'Penuh Kasih'] },
+          { id: 'kuat', label: 'Kuat', leaves: ['Berani', 'Provokatif'] },
+          { id: 'diterima', label: 'Diterima', leaves: ['Terpenuhi', 'Dihargai'] },
+          { id: 'bangga', label: 'Bangga', leaves: ['Percaya Diri', 'Penting'] },
+          { id: 'tertarik', label: 'Tertarik', leaves: ['Ingin Tahu', 'Terhibur'] },
+          { id: 'gembira', label: 'Gembira', leaves: ['Senang Luar Biasa', 'Bebas / Lepas'] }
         ]
       },
       {
         id: 'heran', label: 'Heran', color: '#8452A6', bg: '#EDE0F5', text: '#2D153D',
         children: [
-          { id: 'terkejut', label: 'Terkejut', leaves: ['Syok', 'Tercengang'] },
-          { id: 'bingung', label: 'Bingung', leaves: ['Kecewa', 'Kebingungan'] },
-          { id: 'kagum', label: 'Kagum', leaves: ['Terpana', 'Takjub'] },
-          { id: 'bersemangat', label: 'Bersemangat', leaves: ['Antusias', 'Bertenaga'] }
+          { id: 'bergairah', label: 'Bergairah', leaves: ['Penuh Semangat', 'Berhasrat'] },
+          { id: 'kagum', label: 'Kagum', leaves: ['Terpesona', 'Takjub'] },
+          { id: 'bingung', label: 'Bingung', leaves: ['Membingungkan', 'Mengecewakan'] },
+          { id: 'tercengang', label: 'Tercengang', leaves: ['Membuat Khawatir', 'Syok'] }
+        ]
+      },
+      {
+        id: 'takut', label: 'Takut', color: '#D46A34', bg: '#FCE2D2', text: '#4A1F0A',
+        children: [
+          { id: 'rasa_takut', label: 'Rasa Takut', leaves: ['Ngeri', 'Khawatir'] },
+          { id: 'cemas', label: 'Cemas', leaves: ['Kewalahan', 'Risau'] },
+          { id: 'tidak_aman', label: 'Tidak Aman', leaves: ['Tidak Memadai', 'Rendah Diri'] },
+          { id: 'tunduk', label: 'Tunduk', leaves: ['Tidak Berharga', 'Tidak Berarti'] },
+          { id: 'ditolak', label: 'Ditolak', leaves: ['Terasingkan', 'Kurang Diterima'] },
+          { id: 'dihinakan', label: 'Dihinakan', leaves: ['Tidak Dihargai', 'Diejek'] }
         ]
       }
     ];
