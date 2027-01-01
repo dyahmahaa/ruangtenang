@@ -106,7 +106,7 @@
       transition: background 0.15s ease;
     }
     .cal-day:hover { background: #ECE7DB; }
-    .cal-day.today { background: #F4A9DF; color: #141414; font-weight: 700; }
+    .cal-day.today { box-shadow: inset 0 0 0 2px #D63384; font-weight: 700; }
     .cal-day.selected { outline: 2px solid #141414; font-weight: 700; }
     .cal-dot {
       width: 4px;
@@ -218,6 +218,51 @@
     }
     .splash-dot:nth-child(2) { animation-delay: 0.2s; }
     .splash-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    /* v13: Floating Action Button Tulis Bebas (ringan HP 2018) */
+    .fab-journal {
+      position: fixed;
+      right: 16px;
+      bottom: 76px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background-color: #5C7A4A;
+      color: #FFFFFF;
+      border: 2px solid #FFFFFF;
+      font-size: 20px;
+      line-height: 44px;
+      text-align: center;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
+      z-index: 40;
+      cursor: pointer;
+    }
+    .fab-journal:active {
+      transform: scale(0.94);
+    }
+    body {
+      padding-bottom: 56px;
+    }
+    .journal-modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      background-color: rgba(0, 0, 0, 0.45);
+      z-index: 70;
+      padding: 16px;
+    }
+    .journal-modal-box {
+      background-color: #FFFFFF;
+      max-width: 420px;
+      margin: 16vh auto 0 auto;
+      border-radius: 16px;
+      padding: 16px;
+      border: 1px solid #E5E3DF;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.16);
+    }
   </style>
   <meta name="theme-color" content="#FFB974" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -328,6 +373,14 @@
 
       <!-- VIEW 1: DASHBOARD -->
       <section id="view-dashboard" class="view-section">
+        <div id="dash-example-banner" class="hidden mb-4 bento-card bg-[#FDEBD7] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span>Ada data <strong>(Contoh)</strong> bawaan supaya kamu mudah melihat cara kerjanya.</span>
+          <button id="btn-banner-remove-examples" type="button" class="pill-btn px-3 py-1.5 bg-[#141414] text-white text-[11px]">Hapus Data Contoh Saja</button>
+        </div>
+        <div id="dash-backup-banner" class="hidden mb-4 bento-card bg-[#FCF4CE] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span id="dash-backup-text">Jangan lupa cadangkan datamu ke Google Drive lewat Backup JSON ya.</span>
+          <button id="btn-banner-backup-now" type="button" class="pill-btn px-3 py-1.5 bg-[#141414] text-white text-[11px]">Backup Sekarang</button>
+        </div>
         <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
           <!-- Left Main Bento Column (8 cols) -->
           <div class="xl:col-span-8 space-y-6">
@@ -352,7 +405,7 @@
 
                 <div class="relative z-10">
                   <div id="dash-emotion-bars" class="flex items-end gap-1.5 h-16"></div>
-                  <div class="text-[11px] text-[#141414]/70 mt-2 font-medium">Distribusi 6 emosi inti hari ini</div>
+                  <div class="text-[11px] text-[#141414]/70 mt-2 font-medium">Distribusi 7 emosi inti hari ini</div>
                 </div>
               </div>
 
@@ -482,6 +535,7 @@
                 <div>SEN</div><div>SEL</div><div>RAB</div><div>KAM</div><div>JUM</div><div>SAB</div><div>MIN</div>
               </div>
               <div id="cal-grid" class="grid grid-cols-7 gap-1"></div>
+              <div id="cal-emotion-legend" class="flex flex-wrap gap-x-2.5 gap-y-1 mt-3 pt-2.5 border-t border-black/5 text-[10px] text-[#66635B]"></div>
               <button id="btn-cal-checkin" class="mt-4 w-full pill-btn py-2.5 bg-[#141414] text-white text-xs hover:bg-[#2E2E2B]">
                 + Tambah Check-in Emosi
               </button>
@@ -508,7 +562,7 @@
             <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
               <div>
                 <h2 class="text-xl font-extrabold tracking-tight">Check-in Roda Emosi (Spesifik → Inti)</h2>
-                <p class="text-xs text-[#66635B] mt-1">Pilih kata paling spesifik yang kamu rasakan dulu — aplikasi akan menelusuri kategori menengah dan emosi intinya berdasarkan <em>Feeling Wheel</em> Dr. Gloria Willcox.</p>
+                <p class="text-xs text-[#66635B] mt-1">Pilih kata paling spesifik yang kamu rasakan dulu — aplikasi akan menelusuri kategori menengah dan emosi intinya berdasarkan <em>Roda 7 Emosi Inti</em> (Geoffrey Roberts / adaptasi Ekman).</p>
               </div>
               <button id="btn-reset-wheel" class="pill-btn px-3 py-1.5 text-xs bg-[#ECE7DB] text-[#141414] hover:bg-[#DFD8C8]">Ulang Pilihan</button>
             </div>
@@ -667,9 +721,14 @@
                 <h2 class="text-xl font-extrabold">Saran Aktivitas Adaptif</h2>
                 <p id="act-banner-sub" class="text-xs text-[#141414]/80 mt-0.5">Filter sesuai lokasi &amp; tenagamu sekarang — tidak harus sempurna, yang penting ringan dan aman.</p>
               </div>
-              <button id="btn-act-random" class="pill-btn px-4 py-2 bg-[#141414] text-white text-xs flex items-center gap-1.5">
-                <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>Acak 1 Ide
-              </button>
+              <div class="flex flex-wrap gap-2">
+                <button id="btn-open-custom-act" class="pill-btn px-3.5 py-2 bg-white text-[#141414] text-xs flex items-center gap-1.5">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>Tambah Ide Sendiri
+                </button>
+                <button id="btn-act-random" class="pill-btn px-4 py-2 bg-[#141414] text-white text-xs flex items-center gap-1.5">
+                  <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>Acak 1 Ide
+                </button>
+              </div>
             </div>
 
             <div id="act-emotion-banner" class="mb-3 px-3.5 py-2 rounded-2xl bg-white/60 text-xs font-semibold flex flex-wrap items-center justify-between gap-2">
@@ -879,6 +938,7 @@
                 <i data-lucide="upload" class="w-3.5 h-3.5"></i>Impor Backup JSON
                 <input id="input-import-json" type="file" accept=".json" class="hidden" />
               </label>
+              <button id="btn-remove-examples" class="pill-btn px-4 py-2 bg-[#FDEBD7] text-[#572C05] text-xs font-semibold">Hapus Data Contoh Saja</button>
               <button id="btn-open-reset" class="pill-btn px-4 py-2 bg-[#FDE4E1] text-[#8F2A1A] text-xs">Hapus Semua Data</button>
             </div>
           </div>
@@ -992,6 +1052,10 @@
           <button type="button" class="reflect-opt-btn pill-btn py-2.5 px-2 text-xs bg-white border border-black/10 text-[#141414]" data-ref="masih_berat">Masih berat</button>
         </div>
       </div>
+      <div id="act-reflect-time-wrap" class="hidden">
+        <label class="text-xs font-semibold block mb-1" for="act-reflect-time">Jam dilakukan</label>
+        <input id="act-reflect-time" type="time" class="w-full px-3.5 py-2 rounded-2xl border border-black/15 bg-white text-xs font-bold" />
+      </div>
       <div>
         <label class="text-xs font-semibold block mb-1" for="act-reflect-note">Catatan singkat (opsional)</label>
         <input id="act-reflect-note" type="text" maxlength="100" placeholder="Mis. jalan sampai gang depan, minum teh hangat..." class="w-full px-3.5 py-2.5 rounded-2xl border border-black/15 bg-white text-xs focus:outline-none focus:border-[#141414]" />
@@ -999,6 +1063,55 @@
       <div class="flex gap-2 pt-1">
         <button id="btn-cancel-reflect" class="pill-btn flex-1 py-2.5 bg-white border border-black/10 text-xs">Batal</button>
         <button id="btn-save-reflect" class="pill-btn flex-1 py-2.5 bg-[#141414] text-white text-xs">Simpan Aktivitas</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Activity Modal -->
+  <div id="custom-act-modal" class="hidden fixed z-[55] bg-black/50 flex items-center justify-center p-4" style="top:0;right:0;bottom:0;left:0;">
+    <div class="bg-[#F6F2E9] rounded-3xl p-6 w-full max-w-md space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold">Tambah Aktivitas Sendiri</h3>
+        <button id="btn-close-custom-act" class="w-8 h-8 rounded-full hover:bg-black/10 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="space-y-2.5 text-xs">
+        <div>
+          <label class="font-semibold block mb-1" for="ca-title">Nama Aktivitas</label>
+          <input id="ca-title" type="text" placeholder="Mis. Elus kucing, merajut 2 baris..." class="w-full px-3.5 py-2 rounded-2xl border border-black/15 bg-white" />
+        </div>
+        <div>
+          <label class="font-semibold block mb-1" for="ca-desc">Deskripsi singkat</label>
+          <input id="ca-desc" type="text" placeholder="Langkah ringan yang mudah dilakukan" class="w-full px-3.5 py-2 rounded-2xl border border-black/15 bg-white" />
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="font-semibold block mb-1" for="ca-loc">Lokasi</label>
+            <select id="ca-loc" class="w-full px-2.5 py-2 rounded-2xl border border-black/15 bg-white">
+              <option value="rumah">Di Rumah</option>
+              <option value="luar">Keluar</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-semibold block mb-1" for="ca-energy">Energi</label>
+            <select id="ca-energy" class="w-full px-2.5 py-2 rounded-2xl border border-black/15 bg-white">
+              <option value="rendah">Rendah</option>
+              <option value="sedang" selected>Sedang</option>
+              <option value="tinggi">Tinggi</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-semibold block mb-1" for="ca-dur">Durasi</label>
+            <input id="ca-dur" type="text" value="10 mnt" class="w-full px-2.5 py-2 rounded-2xl border border-black/15 bg-white" />
+          </div>
+        </div>
+        <div>
+          <div class="font-semibold mb-1.5">Cocok untuk emosi (pilih minimal 1):</div>
+          <div id="ca-emotions-grid" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button id="btn-cancel-custom-act" class="pill-btn flex-1 py-2.5 bg-white border border-black/10 text-xs">Batal</button>
+        <button id="btn-save-custom-act" class="pill-btn flex-1 py-2.5 bg-[#141414] text-white text-xs">Simpan Aktivitas</button>
       </div>
     </div>
   </div>
@@ -1012,69 +1125,79 @@
     // =========================================================================
     const FEELING_WHEEL = [
       {
-        id: 'amarah', label: 'Amarah', color: '#4E6E73', bg: '#DCE7E9', text: '#1C3033',
+        id: 'buruk', label: 'Buruk', color: '#5C7A4A', bg: '#DCE7CB', text: '#1C2914',
         children: [
-          { id: 'kritis', label: 'Kritis', leaves: ['Sarkastik', 'Keraguan'] },
-          { id: 'renggang', label: 'Renggang', leaves: ['Curiga', 'Menarik Diri'] },
-          { id: 'frustasi', label: 'Frustasi', leaves: ['Jengkel', 'Geram'] },
-          { id: 'agresif', label: 'Agresif', leaves: ['Bermusuhan', 'Terpancing'] },
-          { id: 'murka', label: 'Murka', leaves: ['Berang', 'Meluap'] },
-          { id: 'penuh_benci', label: 'Penuh Benci', leaves: ['Menyalahi', 'Sakit Hati'] },
-          { id: 'terancam', label: 'Terancam', leaves: ['Cemburu', 'Tidak Aman'] },
-          { id: 'sakit', label: 'Sakit', leaves: ['Hancur', 'Malu'] }
+          { id: 'bosan', label: 'Bosan', leaves: ['Acuh tak acuh', 'Apatis'] },
+          { id: 'sibuk', label: 'Sibuk', leaves: ['Tertekan', 'Terburu-buru'] },
+          { id: 'stres', label: 'Stres', leaves: ['Kewalahan', 'Di luar kendali'] },
+          { id: 'lelah', label: 'Lelah', leaves: ['Mengantuk', 'Tidak fokus'] }
         ]
       },
       {
-        id: 'muak', label: 'Muak', color: '#D96548', bg: '#FBE3DC', text: '#4E1F13',
+        id: 'takut', label: 'Takut', color: '#D46A34', bg: '#FCE2D2', text: '#4A1F0A',
         children: [
-          { id: 'ketidaksetujuan', label: 'Ketidaksetujuan', leaves: ['Menghakimi', 'Kebencian'] },
-          { id: 'kekecewaan', label: 'Kekecewaan', leaves: ['Menentang', 'Memberontak'] },
-          { id: 'tak_menyenangkan', label: 'Tak Menyenangkan', leaves: ['Menjijikan', 'Sangat Benci'] },
-          { id: 'penghindaran', label: 'Penghindaran', leaves: ['Keengganan', 'Kebimbangan'] }
+          { id: 'ketakutan', label: 'Ketakutan', leaves: ['Tak berdaya', 'Ngeri'] },
+          { id: 'cemas', label: 'Cemas', leaves: ['Kewalahan', 'Khawatir'] },
+          { id: 'tidak_aman', label: 'Tidak aman', leaves: ['Tidak memadai', 'Rendah diri'] },
+          { id: 'lemah', label: 'Lemah', leaves: ['Tidak berharga', 'Tidak berarti'] },
+          { id: 'ditolak', label: 'Ditolak', leaves: ['Terasingkan', 'Tertekan berat'] },
+          { id: 'terancam', label: 'Terancam', leaves: ['Gugup', 'Terekspos'] }
         ]
       },
       {
-        id: 'sedih', label: 'Sedih', color: '#F08A2B', bg: '#FDEBD7', text: '#572C05',
+        id: 'amarah', label: 'Amarah', color: '#B83B3B', bg: '#F7D6D6', text: '#471010',
         children: [
-          { id: 'rasa_bersalah', label: 'Rasa Bersalah', leaves: ['Penuh Sesal', 'Memalukan'] },
-          { id: 'ditinggalkan', label: 'Ditinggalkan', leaves: ['Diabaikan', 'Menjadi Korban'] },
-          { id: 'putus_asa', label: 'Putus Asa', leaves: ['Tidak Berdaya', 'Kerentanan'] },
-          { id: 'murung', label: 'Murung', leaves: ['Rendah Diri', 'Kekosongan'] },
-          { id: 'kesepian', label: 'Kesepian', leaves: ['Ditelantarkan', 'Dikucilkan'] },
-          { id: 'bosan', label: 'Bosan', leaves: ['Apatis', 'Acuh Tak Acuh'] }
+          { id: 'kecewa_amarah', label: 'Kecewa', leaves: ['Dikhianati', 'Mendendam'] },
+          { id: 'terhina', label: 'Terhina', leaves: ['Tidak dihargai', 'Diejek'] },
+          { id: 'pahit', label: 'Pahit', leaves: ['Geram', 'Dilanggar batasnya'] },
+          { id: 'marah', label: 'Marah', leaves: ['Murka', 'Cemburu'] },
+          { id: 'agresif', label: 'Agresif', leaves: ['Terpancing', 'Bermusuhan'] },
+          { id: 'frustasi', label: 'Frustasi', leaves: ['Berang', 'Jengkel'] },
+          { id: 'renggang', label: 'Renggang', leaves: ['Menarik diri', 'Mati rasa'] },
+          { id: 'kritis', label: 'Kritis', leaves: ['Skeptis', 'Meremehkan'] }
         ]
       },
       {
-        id: 'bahagia', label: 'Bahagia', color: '#E8BD1F', bg: '#FCF4CE', text: '#4A3B00',
+        id: 'muak', label: 'Muak', color: '#57534E', bg: '#E5E3DF', text: '#1C1917',
         children: [
-          { id: 'optimis', label: 'Optimis', leaves: ['Terinspirasi', 'Terbuka'] },
-          { id: 'akrab', label: 'Akrab', leaves: ['Ceria', 'Peka'] },
-          { id: 'tenteram', label: 'Tenteram', leaves: ['Penuh Harapan', 'Penuh Kasih'] },
-          { id: 'kuat', label: 'Kuat', leaves: ['Berani', 'Provokatif'] },
-          { id: 'diterima', label: 'Diterima', leaves: ['Terpenuhi', 'Dihargai'] },
-          { id: 'bangga', label: 'Bangga', leaves: ['Percaya Diri', 'Penting'] },
-          { id: 'tertarik', label: 'Tertarik', leaves: ['Ingin Tahu', 'Terhibur'] },
-          { id: 'gembira', label: 'Gembira', leaves: ['Senang Luar Biasa', 'Bebas / Lepas'] }
+          { id: 'tidak_setuju', label: 'Tidak setuju', leaves: ['Menghakimi', 'Malu'] },
+          { id: 'kecewa_muak', label: 'Kecewa berat', leaves: ['Tercengang jijik', 'Memberontak'] },
+          { id: 'buruk_sekali', label: 'Buruk sekali', leaves: ['Mual', 'Menjijikkan'] },
+          { id: 'menjauh', label: 'Menjauh', leaves: ['Ngeri', 'Ragu-ragu'] }
         ]
       },
       {
-        id: 'heran', label: 'Heran', color: '#7BB69F', bg: '#E1F1EB', text: '#1C3B2F',
+        id: 'sedih', label: 'Sedih', color: '#3B679E', bg: '#D9E6F5', text: '#12263F',
         children: [
-          { id: 'bergairah', label: 'Bergairah', leaves: ['Penuh Semangat', 'Berhasrat'] },
-          { id: 'kagum', label: 'Kagum', leaves: ['Terpesona', 'Takjub'] },
-          { id: 'bingung', label: 'Bingung', leaves: ['Membingungkan', 'Mengecewakan'] },
-          { id: 'tercengang', label: 'Tercengang', leaves: ['Membuat Khawatir', 'Syok'] }
+          { id: 'kesepian', label: 'Kesepian', leaves: ['Terisolasi', 'Ditinggalkan'] },
+          { id: 'rentan', label: 'Rentan', leaves: ['Merasa jadi korban', 'Rapuh'] },
+          { id: 'putus_asa', label: 'Putus asa', leaves: ['Berduka', 'Tak berdaya'] },
+          { id: 'rasa_bersalah', label: 'Bersalah', leaves: ['Malu', 'Penuh sesal'] },
+          { id: 'murung', label: 'Murung', leaves: ['Kosong', 'Rendah diri'] },
+          { id: 'sakit_hati', label: 'Sakit hati', leaves: ['Kecewa', 'Malu'] }
         ]
       },
       {
-        id: 'takut', label: 'Takut', color: '#78666B', bg: '#EAE5E7', text: '#2E2528',
+        id: 'bahagia', label: 'Bahagia', color: '#C4920B', bg: '#FCEEA6', text: '#3F2E02',
         children: [
-          { id: 'rasa_takut', label: 'Rasa Takut', leaves: ['Ngeri', 'Khawatir'] },
-          { id: 'cemas', label: 'Cemas', leaves: ['Kewalahan', 'Risau'] },
-          { id: 'tidak_aman', label: 'Tidak Aman', leaves: ['Tidak Memadai', 'Rendah Diri'] },
-          { id: 'tunduk', label: 'Tunduk', leaves: ['Tidak Berharga', 'Tidak Berarti'] },
-          { id: 'ditolak', label: 'Ditolak', leaves: ['Terasingkan', 'Kurang Diterima'] },
-          { id: 'dihinakan', label: 'Dihinakan', leaves: ['Tidak Dihargai', 'Diejek'] }
+          { id: 'ceria', label: 'Ceria', leaves: ['Bersemangat', 'Usil'] },
+          { id: 'puas', label: 'Puas', leaves: ['Bebas', 'Gembira'] },
+          { id: 'tertarik', label: 'Tertarik', leaves: ['Ingin tahu', 'Penasaran'] },
+          { id: 'bangga', label: 'Bangga', leaves: ['Berhasil', 'Percaya diri'] },
+          { id: 'diterima', label: 'Diterima', leaves: ['Dihormati', 'Dihargai'] },
+          { id: 'kuat', label: 'Kuat', leaves: ['Berani', 'Kreatif'] },
+          { id: 'damai', label: 'Damai', leaves: ['Penuh kasih', 'Bersyukur'] },
+          { id: 'percaya', label: 'Percaya', leaves: ['Peka', 'Akrab'] },
+          { id: 'optimis', label: 'Optimis', leaves: ['Penuh harapan', 'Terinspirasi'] }
+        ]
+      },
+      {
+        id: 'heran', label: 'Heran', color: '#8452A6', bg: '#EDE0F5', text: '#2D153D',
+        children: [
+          { id: 'terkejut', label: 'Terkejut', leaves: ['Syok', 'Tercengang'] },
+          { id: 'bingung', label: 'Bingung', leaves: ['Kecewa', 'Kebingungan'] },
+          { id: 'kagum', label: 'Kagum', leaves: ['Terpana', 'Takjub'] },
+          { id: 'bersemangat', label: 'Bersemangat', leaves: ['Antusias', 'Bertenaga'] }
         ]
       }
     ];
@@ -1090,29 +1213,55 @@
     ];
 
     const ACTIVITIES_DB = [
-      // Di Rumah — Rendah
-      { id: 'a1', title: 'Latihan napas 4-4-6', desc: 'Tarik napas 4 detik, tahan 4 detik, hembuskan pelan 6 detik selama 3 menit.', loc: 'rumah', energy: 'rendah', duration: '3 mnt', emotions: ['takut', 'amarah', 'muak'], mids: ['cemas', 'rasa_takut', 'frustasi', 'murka'], why: 'Menurunkan detak jantung & ketegangan saat cemas atau terpicu.' },
-      { id: 'a2', title: 'Grounding 5-4-3-2-1', desc: 'Sebutkan 5 hal yang dilihat, 4 disentuh, 3 didengar, 2 dicium, dan 1 dirasa.', loc: 'rumah', energy: 'rendah', duration: '5 mnt', emotions: ['takut', 'heran', 'amarah'], mids: ['cemas', 'tercengang', 'bingung', 'terancam'], why: 'Mengembalikan fokus ke momen sekarang saat pikiran terasa kewalahan.' },
+      // --- DI RUMAH: RENDAH ---
+      { id: 'a1', title: 'Latihan napas 4-4-6', desc: 'Tarik napas 4 detik, tahan 4 detik, hembuskan pelan 6 detik selama 3 menit.', loc: 'rumah', energy: 'rendah', duration: '3 mnt', emotions: ['takut', 'amarah', 'muak', 'buruk'], mids: ['cemas', 'ketakutan', 'frustasi', 'marah', 'stres'], why: 'Menurunkan detak jantung & ketegangan saat cemas atau terpicu.' },
+      { id: 'a2', title: 'Grounding 5-4-3-2-1', desc: 'Sebutkan 5 hal yang dilihat, 4 disentuh, 3 didengar, 2 dicium, dan 1 dirasa.', loc: 'rumah', energy: 'rendah', duration: '5 mnt', emotions: ['takut', 'heran', 'amarah'], mids: ['cemas', 'tercengang', 'bingung', 'terancam'], why: 'Mengembalikan fokus ke momen sekarang saat pikiran kewalahan.' },
       { id: 'a3', title: 'Minum air hangat perlahan', desc: 'Buat teh hangat atau air putih hangat, pegang gelasnya dan rasakan suhunya.', loc: 'rumah', energy: 'rendah', duration: '5 mnt', emotions: ['sedih', 'takut', 'muak'], mids: ['murung', 'kesepian', 'tidak_aman', 'penghindaran'], why: 'Memberi rasa nyaman fisik sederhana tanpa menguras energi.' },
-      { id: 'a4', title: 'Istirahat tanpa layar 10 menit', desc: 'Letakkan HP di meja lain, rebahan nyaman, dengarkan suara ruangan atau musik instrumental.', loc: 'rumah', energy: 'rendah', duration: '10 mnt', emotions: ['sedih', 'amarah', 'takut', 'muak'], mids: ['putus_asa', 'rasa_bersalah', 'cemas', 'kekecewaan'], why: 'Mengurangi beban rangsangan saat kepala terasa penuh atau lelah.' },
-      // Di Rumah — Sedang
-      { id: 'a5', title: 'Rapikan 1 permukaan kecil', desc: 'Cukup bereskan meja belajar atau samping kasur saja, tidak perlu satu kamar.', loc: 'rumah', energy: 'sedang', duration: '10 mnt', emotions: ['sedih', 'heran', 'muak'], mids: ['bosan', 'murung', 'bingung', 'penghindaran'], why: 'Memberi rasa kontrol kecil dan perubahan visual yang cepat.' },
-      { id: 'a6', title: 'Peregangan bahu & leher', desc: 'Putar bahu pelan, regangkan tangan ke atas, dan goyangkan pergelangan kaki.', loc: 'rumah', energy: 'sedang', duration: '7 mnt', emotions: ['amarah', 'takut', 'sedih'], mids: ['frustasi', 'agresif', 'cemas', 'putus_asa'], why: 'Melepaskan ketegangan otot yang menumpuk akibat emosi berat.' },
-      { id: 'a7', title: 'Kerjakan hobi santai (merajut/gambar)', desc: 'Lakukan 1–2 baris rajutan, coret-coret bebas, atau aktivitas tangan favoritmu.', loc: 'rumah', energy: 'sedang', duration: '20 mnt', emotions: ['bahagia', 'sedih', 'heran'], mids: ['bosan', 'tenteram', 'optimis', 'tertarik', 'kesepian'], why: 'Mengalihkan fokus lewat ritme tangan yang menenangkan.' },
+      { id: 'a4', title: 'Istirahat tanpa layar 10 menit', desc: 'Letakkan HP di meja lain, rebahan nyaman, dengarkan suara ruangan atau musik tenang.', loc: 'rumah', energy: 'rendah', duration: '10 mnt', emotions: ['sedih', 'amarah', 'takut', 'muak', 'buruk'], mids: ['putus_asa', 'rasa_bersalah', 'cemas', 'kecewa_muak', 'lelah', 'stres', 'sibuk'], why: 'Mengurangi beban rangsangan saat kepala terasa penuh.' },
+      { id: 'a18', title: 'Kompres hangat di bahu atau mata', desc: 'Basahi handuk kecil dengan air hangat lalu tempelkan lembut di leher atau mata.', loc: 'rumah', energy: 'rendah', duration: '5 mnt', emotions: ['takut', 'sedih', 'amarah', 'buruk'], mids: ['cemas', 'murung', 'sakit_hati', 'frustasi', 'lelah', 'stres'], why: 'Membantu tubuh melepaskan ketegangan fisik secara perlahan.' },
+      { id: 'a19', title: 'Dengarkan 2 lagu menenangkan', desc: 'Pilih 2 lagu favorit yang tempo pelan, pejamkan mata atau lihat langit-langit.', loc: 'rumah', energy: 'rendah', duration: '8 mnt', emotions: ['sedih', 'takut', 'bahagia'], mids: ['kesepian', 'murung', 'tenteram', 'cemas'], why: 'Membantu menstabilkan suasana hati dengan usaha minimal.' },
+      { id: 'a20', title: 'Cuci muka dengan air sejuk', desc: 'Basuh wajah perlahan dengan air sejuk untuk menyegarkan kepala.', loc: 'rumah', energy: 'rendah', duration: '2 mnt', emotions: ['amarah', 'muak', 'takut', 'heran'], mids: ['frustasi', 'tercengang', 'tak_menyenangkan', 'cemas'], why: 'Memicu refleks tenang cepat saat emosi terasa memuncak.' },
+      { id: 'a21', title: 'Peluk bantal atau selimut tebal', desc: 'Duduk atau berbaring sambil memeluk bantal selama beberapa menit.', loc: 'rumah', energy: 'rendah', duration: '5 mnt', emotions: ['sedih', 'takut'], mids: ['kesepian', 'ditinggalkan', 'tidak_aman', 'tunduk'], why: 'Memberi sensasi aman dan nyaman di saat terasa rentan.' },
+      { id: 'a22', title: 'Baca 1–2 halaman buku ringan', desc: 'Pilih buku fiksi ringan, komik, atau bacaan favorit tanpa target selesai.', loc: 'rumah', energy: 'rendah', duration: '10 mnt', emotions: ['bahagia', 'heran', 'sedih'], mids: ['bosan', 'tertarik', 'tenteram', 'bingung'], why: 'Mengalihkan pikiran dengan lembut tanpa kelelahan.' },
+      { id: 'a23', title: 'Tulis 1 hal kecil yang disyukuri', desc: 'Tidak perlu besar—cukup seperti air hangat, kamar nyaman, atau lagu enak.', loc: 'rumah', energy: 'rendah', duration: '3 mnt', emotions: ['bahagia', 'sedih', 'muak'], mids: ['optimis', 'tenteram', 'murung', 'kekecewaan'], why: 'Melatih fokus pelan-pelan ke hal kecil yang terasa aman.' },
+
+      // --- DI RUMAH: SEDANG ---
+      { id: 'a5', title: 'Rapikan 1 permukaan kecil', desc: 'Cukup bereskan meja belajar atau samping kasur saja, tidak perlu satu kamar.', loc: 'rumah', energy: 'sedang', duration: '10 mnt', emotions: ['sedih', 'heran', 'muak', 'buruk'], mids: ['bosan', 'murung', 'bingung', 'menjauh', 'sibuk', 'stres'], why: 'Memberi rasa kontrol kecil dan perubahan visual yang cepat.' },
+      { id: 'a6', title: 'Peregangan bahu & leher', desc: 'Putar bahu pelan, regangkan tangan ke atas, dan goyangkan pergelangan kaki.', loc: 'rumah', energy: 'sedang', duration: '7 mnt', emotions: ['amarah', 'takut', 'sedih', 'buruk'], mids: ['frustasi', 'agresif', 'cemas', 'putus_asa', 'lelah', 'stres'], why: 'Melepaskan ketegangan otot yang menumpuk akibat emosi berat.' },
+      { id: 'a7', title: 'Kerjakan hobi santai (merajut/gambar)', desc: 'Lakukan 1–2 baris rajutan, coret-coret bebas, atau aktivitas tangan favoritmu.', loc: 'rumah', energy: 'sedang', duration: '20 mnt', emotions: ['bahagia', 'sedih', 'heran', 'buruk'], mids: ['bosan', 'damai', 'optimis', 'tertarik', 'kesepian'], why: 'Mengalihkan fokus lewat ritme tangan yang menenangkan.' },
       { id: 'a8', title: 'Tulis 3 kalimat bebas', desc: 'Tuangkan apa pun yang muter di kepala ke kertas tanpa harus rapi atau benar.', loc: 'rumah', energy: 'sedang', duration: '10 mnt', emotions: ['amarah', 'muak', 'sedih', 'takut'], mids: ['kritis', 'renggang', 'rasa_bersalah', 'ditinggalkan', 'ketidaksetujuan'], why: 'Membantu mengeluarkan emosi yang tertahan secara aman.' },
-      // Di Rumah — Tinggi
+      { id: 'a24', title: 'Mandi air hangat atau ganti baju nyaman', desc: 'Segarkan badan dan pakai pakaian rumah paling nyaman yang kamu punya.', loc: 'rumah', energy: 'sedang', duration: '15 mnt', emotions: ['sedih', 'muak', 'amarah', 'buruk'], mids: ['murung', 'buruk_sekali', 'sakit_hati', 'putus_asa', 'lelah', 'sibuk'], why: 'Memberi sinyal reset fisik untuk memulai ulang ritme hari.' },
+      { id: 'a25', title: 'Seduh minuman favorit dengan tenang', desc: 'Nikmati proses membuat teh, kopi ringan, atau susu hangat dari awal sampai selesai.', loc: 'rumah', energy: 'sedang', duration: '10 mnt', emotions: ['bahagia', 'sedih', 'takut'], mids: ['tenteram', 'bosan', 'cemas', 'akrab'], why: 'Rutinitas kecil yang penuh perhatian membantu menenangkan pikiran.' },
+      { id: 'a26', title: 'Sortir galeri foto menyenangkan', desc: 'Buka folder foto lama atau kenangan lucu selama beberapa menit.', loc: 'rumah', energy: 'sedang', duration: '10 mnt', emotions: ['bahagia', 'sedih', 'heran'], mids: ['kesepian', 'murung', 'diterima', 'bangga'], why: 'Mengingatkan momen hangat atau hal yang pernah kamu lalui.' },
+      { id: 'a27', title: 'Merawat tanaman di rumah', desc: 'Siram tanaman, bersihkan daun kering, atau cek pot kecil di dekat jendela.', loc: 'rumah', energy: 'sedang', duration: '10 mnt', emotions: ['bahagia', 'heran', 'sedih'], mids: ['tenteram', 'optimis', 'bosan', 'kagum'], why: 'Menghubungkan diri dengan sesuatu yang hidup dan tumbuh pelan.' },
+      { id: 'a28', title: 'Kirim pesan singkat ke orang tepercaya', desc: 'Cukup sapa ringan atau kirim stiker lucu ke teman/keluarga yang aman.', loc: 'rumah', energy: 'sedang', duration: '5 mnt', emotions: ['sedih', 'takut', 'bahagia'], mids: ['kesepian', 'ditinggalkan', 'akrab', 'diterima'], why: 'Membuka rasa terhubung tanpa harus bercerita panjang.' },
+
+      // --- DI RUMAH: TINGGI ---
       { id: 'a9', title: 'Masak atau bikin camilan simpel', desc: 'Buat makanan ringan yang kamu suka untuk menyalurkan energi dengan menyenangkan.', loc: 'rumah', energy: 'tinggi', duration: '25 mnt', emotions: ['bahagia', 'heran', 'amarah'], mids: ['bergairah', 'gembira', 'bangga', 'frustasi'], why: 'Menyalurkan energi tinggi ke aktivitas kreatif yang memuaskan.' },
       { id: 'a10', title: 'Bersih-bersih cepat dengan musik', desc: 'Putar 3 lagu favorit dan bereskan kamar sampai lagu selesai.', loc: 'rumah', energy: 'tinggi', duration: '15 mnt', emotions: ['amarah', 'bahagia', 'heran'], mids: ['murka', 'frustasi', 'agresif', 'gembira'], why: 'Membantu meluapkan kelebihan energi dan memperbaiki suasana ruang.' },
-      // Keluar Rumah — Rendah
-      { id: 'a11', title: 'Duduk di teras kena udara segar', desc: 'Keluar sebentar 5 menit, rasakan angin dan cahaya alami tanpa harus jalan jauh.', loc: 'luar', energy: 'rendah', duration: '5 mnt', emotions: ['sedih', 'takut', 'muak'], mids: ['murung', 'putus_asa', 'cemas', 'tak_menyenangkan'], why: 'Ganti suasana cepat dengan tenaga minimal di dekat rumah.' },
+      { id: 'a29', title: 'Olahraga ringan di kamar 10 menit', desc: 'Lakukan jumping jack ringan, squat pelan, atau ikuti video senam pendek.', loc: 'rumah', energy: 'tinggi', duration: '10 mnt', emotions: ['amarah', 'takut', 'bahagia'], mids: ['agresif', 'murka', 'kuat', 'bergairah'], why: 'Membakar ketegangan berlebih dengan gerak fisik aman di rumah.' },
+      { id: 'a30', title: 'Mulai proyek kreatif kecil', desc: 'Coba pola baru, tata ulang sudut kamar, atau desain ide kecil yang bikin semangat.', loc: 'rumah', energy: 'tinggi', duration: '30 mnt', emotions: ['bahagia', 'heran'], mids: ['optimis', 'bergairah', 'tertarik', 'kagum'], why: 'Memanfaatkan energi baik untuk hal yang memberi rasa pencapaian.' },
+
+      // --- KELUAR RUMAH: RENDAH ---
+      { id: 'a11', title: 'Duduk di teras kena udara segar', desc: 'Keluar sebentar 5 menit, rasakan angin dan cahaya alami tanpa harus jalan jauh.', loc: 'luar', energy: 'rendah', duration: '5 mnt', emotions: ['sedih', 'takut', 'muak', 'buruk'], mids: ['murung', 'putus_asa', 'cemas', 'buruk_sekali', 'lelah', 'stres'], why: 'Ganti suasana cepat dengan tenaga minimal di dekat rumah.' },
       { id: 'a12', title: 'Berjemur pagi atau lihat langit sore', desc: 'Luangkan waktu melihat warna langit dan pepohonan sekitar rumah.', loc: 'luar', energy: 'rendah', duration: '10 mnt', emotions: ['sedih', 'bahagia', 'heran'], mids: ['kesepian', 'tenteram', 'kagum', 'bosan'], why: 'Membuka sudut pandang dan memberi jeda alami dari ruang sempit.' },
-      // Keluar Rumah — Sedang
-      { id: 'a13', title: 'Jalan santai keliling gang/taman', desc: 'Jalan pelan 10–15 menit tanpa target langkah, fokus pada langkah kaki.', loc: 'luar', energy: 'sedang', duration: '15 mnt', emotions: ['sedih', 'amarah', 'takut', 'bahagia'], mids: ['cemas', 'frustasi', 'murung', 'optimis', 'bosan'], why: 'Gerak ritmis ringan membantu menstabilkan pikiran dan tubuh.' },
+      { id: 'a31', title: 'Dengarkan suara sekitar di halaman', desc: 'Duduk tenang tanpa HP sebentar—perhatikan suara burung, angin, atau kendaraan jauh.', loc: 'luar', energy: 'rendah', duration: '7 mnt', emotions: ['takut', 'heran', 'amarah'], mids: ['cemas', 'tercengang', 'frustasi', 'bingung'], why: 'Grounding alami di luar ruangan untuk menenangkan pikiran.' },
+      { id: 'a32', title: 'Siram tanaman halaman / teras', desc: 'Ambil air dan siram tanaman di luar rumah pelan-pelan.', loc: 'luar', energy: 'rendah', duration: '8 mnt', emotions: ['sedih', 'bahagia', 'muak', 'buruk'], mids: ['bosan', 'damai', 'menjauh', 'murung', 'lelah'], why: 'Aktivitas ringan di luar dengan tujuan sederhana dan nyata.' },
+
+      // --- KELUAR RUMAH: SEDANG ---
+      { id: 'a13', title: 'Jalan santai keliling gang/taman', desc: 'Jalan pelan 10–15 menit tanpa target langkah, fokus pada langkah kaki.', loc: 'luar', energy: 'sedang', duration: '15 mnt', emotions: ['sedih', 'amarah', 'takut', 'bahagia', 'buruk'], mids: ['cemas', 'frustasi', 'murung', 'optimis', 'bosan', 'stres'], why: 'Gerak ritmis ringan membantu menstabilkan pikiran dan tubuh.' },
       { id: 'a14', title: 'Beli minuman atau jajan kecil', desc: 'Mampir sebentar ke warung/kafe terdekat untuk ganti suasana.', loc: 'luar', energy: 'sedang', duration: '20 mnt', emotions: ['sedih', 'bahagia', 'heran', 'muak'], mids: ['bosan', 'kekecewaan', 'tertarik', 'akrab'], why: 'Memberi hadiah kecil dan udara baru tanpa harus berkomunikasi lama.' },
       { id: 'a15', title: 'Cari tempat tenang & baca sebentar', desc: 'Duduk di taman atau sudut kafe sepi sambil membaca atau mendengarkan lagu.', loc: 'luar', energy: 'sedang', duration: '30 mnt', emotions: ['bahagia', 'heran', 'sedih'], mids: ['tenteram', 'kagum', 'ditolak', 'kesepian'], why: 'Menemani diri sendiri di lingkungan luar yang tenang.' },
-      // Keluar Rumah — Tinggi
+      { id: 'a33', title: 'Foto 3 hal menarik di sekitar', desc: 'Jalan pelan sambil memotret warna langit, bunga, atau sudut lucu dengan HP.', loc: 'luar', energy: 'sedang', duration: '15 mnt', emotions: ['heran', 'bahagia', 'sedih'], mids: ['tertarik', 'kagum', 'bosan', 'murung'], why: 'Melatih mata menangkap hal kecil yang segar di luar rumah.' },
+      { id: 'a34', title: 'Belanja kebutuhan kecil di minimarket', desc: 'Keluar sebentar membeli 1–2 barang kebutuhan harian atau camilan buah.', loc: 'luar', energy: 'sedang', duration: '15 mnt', emotions: ['sedih', 'muak', 'takut'], mids: ['penghindaran', 'bosan', 'tidak_aman', 'kesepian'], why: 'Langkah kecil keluar rumah dengan alur yang jelas dan aman.' },
+      { id: 'a35', title: 'Mampir perpustakaan atau toko buku', desc: 'Lihat-lihat rak buku santai di tempat yang tenang dan nyaman.', loc: 'luar', energy: 'sedang', duration: '30 mnt', emotions: ['bahagia', 'heran', 'sedih'], mids: ['tertarik', 'optimis', 'tenteram', 'kesepian'], why: 'Suasana tenang yang memperkaya ide tanpa tekanan sosial.' },
+
+      // --- KELUAR RUMAH: TINGGI ---
       { id: 'a16', title: 'Jalan cepat atau olahraga ringan', desc: 'Bersepeda santai, jogging kecil, atau jalan cepat untuk melepas ketegangan.', loc: 'luar', energy: 'tinggi', duration: '25 mnt', emotions: ['amarah', 'bahagia', 'takut'], mids: ['murka', 'agresif', 'frustasi', 'kuat', 'bergairah'], why: 'Menyalurkan adrenalin dan emosi kuat lewat gerak fisik aman.' },
-      { id: 'a17', title: 'Ngobrol dengan teman/keluarga', desc: 'Temui seseorang yang bikin kamu merasa aman untuk sekadar makan atau ngobrol santai.', loc: 'luar', energy: 'tinggi', duration: '45 mnt', emotions: ['bahagia', 'sedih', 'heran'], mids: ['akrab', 'diterima', 'kesepian', 'ditinggalkan'], why: 'Menguatkan rasa terhubung saat ingin berbagi atau merayakan hal baik.' }
+      { id: 'a17', title: 'Ngobrol dengan teman/keluarga', desc: 'Temui seseorang yang bikin kamu merasa aman untuk sekadar makan atau ngobrol santai.', loc: 'luar', energy: 'tinggi', duration: '45 mnt', emotions: ['bahagia', 'sedih', 'heran'], mids: ['akrab', 'diterima', 'kesepian', 'ditinggalkan'], why: 'Menguatkan rasa terhubung saat ingin berbagi atau merayakan hal baik.' },
+      { id: 'a36', title: 'Kunjungi tempat baru yang ringan', desc: 'Coba sudut taman lain, pasar pagi, atau kedai yang belum pernah kamu datangi.', loc: 'luar', energy: 'tinggi', duration: '40 mnt', emotions: ['bahagia', 'heran'], mids: ['bergairah', 'kagum', 'tertarik', 'gembira'], why: 'Memberi stimulasi segar ketika energi sedang penuh.' },
+      { id: 'a37', title: 'Keliling sore naik motor/sepeda santai', desc: 'Nikmati udara sore menyusuri rute sepi yang kamu suka.', loc: 'luar', energy: 'tinggi', duration: '25 mnt', emotions: ['amarah', 'bahagia', 'muak'], mids: ['frustasi', 'gembira', 'kekecewaan', 'kuat'], why: 'Perasaan bergerak maju membantu melepaskan rasa sumpek.' },
+      { id: 'a38', title: 'Lakukan aktivitas hobi di luar rumah', desc: 'Bawa rajutan, buku sketsa, atau jurnal ke taman/kafe favorit.', loc: 'luar', energy: 'tinggi', duration: '45 mnt', emotions: ['bahagia', 'heran', 'sedih'], mids: ['optimis', 'tenteram', 'tertarik', 'bosan'], why: 'Menggabungkan rasa aman hobi dengan suasana luar yang baru.' }
     ];
 
     // =========================================================================
@@ -1143,7 +1292,8 @@
           nextVisitDate: '',
           doctorName: '',
           trustedContact: '',
-          pin: ''
+          pin: '',
+          lastBackupDate: ''
         },
         medications: [
           { id: 'm1', name: 'Obat Pagi (Contoh)', time: '08:00', rule: 'Ubah sesuai resep dokter', stock: 12, isExample: true },
@@ -1158,8 +1308,8 @@
             date: t,
             time: '08:30',
             coreId: 'bahagia',
-            midId: 'tenteram',
-            leafLabel: 'Penuh Harapan',
+            midId: 'optimis',
+            leafLabel: 'Penuh harapan',
             intensity: 3,
             energy: 'sedang',
             contexts: ['Baru bangun', 'Di rumah'],
@@ -1172,7 +1322,7 @@
             time: '10:30',
             coreId: 'takut',
             midId: 'cemas',
-            leafLabel: 'Risau',
+            leafLabel: 'Khawatir',
             intensity: 4,
             energy: 'rendah',
             contexts: ['Bekerja / belajar'],
@@ -1184,8 +1334,8 @@
             date: t,
             time: '12:30',
             coreId: 'heran',
-            midId: 'bergairah',
-            leafLabel: 'Penuh Semangat',
+            midId: 'bersemangat',
+            leafLabel: 'Antusias',
             intensity: 3,
             energy: 'sedang',
             contexts: ['Di rumah'],
@@ -1195,7 +1345,8 @@
         ],
         sideEffects: [],
         completedActivities: [],
-        customContexts: []
+        customContexts: [],
+        customActivities: []
       };
     }
 
@@ -1239,6 +1390,9 @@
     let pendingReflectAct = null;
     let pendingReflectBtn = null;
     let selReflect = '';
+    let editingDoneActId = null;
+    let sessionDoneActIds = [];
+    let sessionCheckinKey = '';
 
     // 3-Tap selection state
     let selCore = null;
@@ -1445,10 +1599,33 @@
       document.getElementById('med-stat-low').textContent = lowCount;
 
       const dashMedList = document.getElementById('dash-med-list');
+      // Show/hide example data & backup reminder banners
+      var hasExamples = state.checkins.some(function(c){ return c.isExample; }) || state.medications.some(function(m){ return m.isExample; });
+      var exBanner = document.getElementById('dash-example-banner');
+      if (exBanner) exBanner.classList.toggle('hidden', !hasExamples);
+
+      var hasRealLogs = state.checkins.some(function(c){ return !c.isExample; });
+      var bkBanner = document.getElementById('dash-backup-banner');
+      if (bkBanner) {
+        var needBk = false;
+        if (hasRealLogs) {
+          if (!state.settings.lastBackupDate) {
+            needBk = true;
+          } else {
+            var diffDays = (new Date(todayISO()) - new Date(state.settings.lastBackupDate)) / 86400000;
+            if (diffDays >= 7) needBk = true;
+          }
+        }
+        bkBanner.classList.toggle('hidden', !needBk);
+      }
+
       if (state.medications.length === 0) {
         dashMedList.innerHTML = `<div class="text-xs text-[#141414]/75 bg-white/40 rounded-xl p-3">Belum ada jadwal obat. Tambahkan di tab Obat.</div>`;
       } else {
-        dashMedList.innerHTML = state.medications.slice(0, 3).map(m => {
+        var allTakenBanner = (pendingCount === 0 && state.medications.length > 0)
+          ? '<div class="text-[11px] font-bold bg-[#141414] text-[#F6DA6E] rounded-xl px-3 py-2 text-center mb-1">Semua obat hari ini sudah tercatat ✓</div>'
+          : '';
+        dashMedList.innerHTML = allTakenBanner + state.medications.slice(0, 3).map(m => {
           const log = medLogsToday.find(l => l.medId === m.id);
           const isTaken = log && log.status === 'diminum';
           return `
@@ -1604,20 +1781,40 @@
       return score;
     }
 
-    function getMatchingActivities(loc, explicitCheckin = null) {
+    function getAllActivities() {
+      if (!Array.isArray(state.customActivities)) state.customActivities = [];
+      return ACTIVITIES_DB.concat(state.customActivities);
+    }
+
+    function syncSessionDoneKey() {
+      var latest = getLatestCheckin();
+      var key = latest ? latest.id : 'none';
+      if (key !== sessionCheckinKey) {
+        sessionCheckinKey = key;
+        sessionDoneActIds = [];
+      }
+    }
+
+    function getMatchingActivities(loc, explicitCheckin, includeSessionDone) {
+      syncSessionDoneKey();
       const latest = explicitCheckin || getLatestCheckin();
-      let list = loc && loc !== 'semua' ? ACTIVITIES_DB.filter(a => a.loc === loc) : ACTIVITIES_DB.slice();
+      const all = getAllActivities();
+      let list = loc && loc !== 'semua' ? all.filter(function(a){ return a.loc === loc; }) : all.slice();
       if (latest) {
         list = list
-          .map(a => ({ act: a, score: scoreActivityForCheckin(a, latest) }))
-          .filter(x => x.score >= 3)
-          .sort((a, b) => b.score - a.score)
-          .map(x => x.act);
+          .map(function(a){ return { act: a, score: scoreActivityForCheckin(a, latest) }; })
+          .filter(function(x){ return x.score >= 3; })
+          .sort(function(a, b){ return b.score - a.score; })
+          .map(function(x){ return x.act; });
         if (list.length === 0) {
-          list = loc && loc !== 'semua' ? ACTIVITIES_DB.filter(a => a.loc === loc) : ACTIVITIES_DB.slice();
+          list = loc && loc !== 'semua' ? all.filter(function(a){ return a.loc === loc; }) : all.slice();
         }
       }
-      return { list, latest };
+      if (!includeSessionDone && sessionDoneActIds.length > 0) {
+        var remaining = list.filter(function(a){ return sessionDoneActIds.indexOf(a.id) < 0; });
+        if (remaining.length > 0) list = remaining;
+      }
+      return { list: list, latest: latest };
     }
 
     function renderDashActivityCard() {
@@ -1653,13 +1850,33 @@
       for (let i = 0; i < startDay; i++) html += `<div></div>`;
       for (let d = 1; d <= daysInMonth; d++) {
         const iso = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-        const hasCheckin = state.checkins.some(c => c.date === iso);
+        const dayLogs = state.checkins.filter(function(c){ return c.date === iso; });
         const cls = ['cal-day'];
         if (iso === today) cls.push('today');
         if (iso === selectedDate) cls.push('selected');
-        html += `<button class="${cls.join(' ')}" data-iso="${iso}">${d}${hasCheckin ? `<span class="cal-dot bg-[#141414]"></span>` : ''}</button>`;
+        var styleAttr = '';
+        if (dayLogs.length > 0) {
+          var tally = {};
+          var intSum = {};
+          dayLogs.forEach(function(c) {
+            tally[c.coreId] = (tally[c.coreId] || 0) + 1;
+            intSum[c.coreId] = (intSum[c.coreId] || 0) + (Number(c.intensity) || 0);
+          });
+          var domId = Object.keys(tally).sort(function(a, b) {
+            return (tally[b] - tally[a]) || ((intSum[b] || 0) - (intSum[a] || 0));
+          })[0];
+          var domCore = getCore(domId);
+          styleAttr = ' style="background:' + domCore.color + '; color:#FFFFFF; border:' + (iso === selectedDate ? '2px solid #141414' : '1px solid ' + domCore.color) + '; font-weight:700;" title="Emosi dominan: ' + domCore.label + ' (' + dayLogs.length + ' check-in)"';
+        }
+        html += '<button class="' + cls.join(' ') + '" data-iso="' + iso + '"' + styleAttr + '>' + d + '</button>';
       }
       grid.innerHTML = html;
+      var legEl = document.getElementById('cal-emotion-legend');
+      if (legEl) {
+        legEl.innerHTML = FEELING_WHEEL.map(function(c) {
+          return '<span class="inline-flex items-center gap-1"><span style="width:9px;height:9px;border-radius:3px;display:inline-block;background:' + c.color + ';border:1px solid ' + c.color + ';"></span>' + c.label + '</span>';
+        }).join('');
+      }
       grid.querySelectorAll('[data-iso]').forEach(btn => {
         btn.addEventListener('click', () => {
           selectedDate = btn.dataset.iso;
@@ -1695,6 +1912,19 @@
           icon: 'disc'
         });
       });
+      var jList = (typeof getJournalEntries === 'function') ? getJournalEntries().filter(function(j) { return j.date === selectedDate; }) : [];
+      jList.forEach(function(j) {
+        items.push({
+          time: j.time || '00:00',
+          type: 'journal',
+          title: 'Catatan Bebas',
+          sub: (typeof escapeHtml === 'function') ? escapeHtml(j.text) : j.text,
+          color: '#F6F2E9',
+          dot: '#57534E',
+          icon: 'pen-line',
+          journalId: j.id
+        });
+      });
       items.sort((a, b) => a.time.localeCompare(b.time));
       const el = document.getElementById('daily-timeline');
       if (items.length === 0) {
@@ -1708,10 +1938,11 @@
             <div class="w-7 h-7 rounded-full bg-white/80 flex items-center justify-center shrink-0">
               <i data-lucide="${it.icon}" class="w-3.5 h-3.5" style="color:${it.dot || '#141414'}"></i>
             </div>
-            <div class="min-w-0">
+            <div class="min-w-0 flex-1">
               <div class="text-xs font-bold truncate">${it.title}</div>
-              <div class="text-[11px] text-[#141414]/75 truncate">${it.sub}</div>
+              <div class="text-[11px] text-[#141414]/75 ${it.type === 'journal' ? 'whitespace-pre-wrap break-words' : 'truncate'}">${it.sub}</div>
             </div>
+            ${it.type === 'journal' ? '<button type="button" onclick="deleteJournalEntry('' + it.journalId + '')" title="Hapus catatan" style="background:transparent;border:none;color:#57534E;font-size:15px;padding:4px 6px;cursor:pointer;line-height:1;">&times;</button>' : ''}
           </div>
         </div>
       `).join('');
@@ -2047,9 +2278,12 @@
       toggleBtn.textContent = actOnlyMatched ? 'Fokus Emosi Terakhir: Aktif' : 'Fokus Emosi Terakhir: Mati';
       toggleBtn.className = `pill-btn px-3 py-1 text-[11px] ${actOnlyMatched ? 'bg-[#141414] text-white' : 'bg-white text-[#141414]'}`;
 
-      let filtered = actOnlyMatched && latest ? getMatchingActivities(actFilterLoc, latest).list : ACTIVITIES_DB.slice();
-      if (actFilterLoc !== 'semua') filtered = filtered.filter(a => a.loc === actFilterLoc);
-      if (actFilterEnergy !== 'semua') filtered = filtered.filter(a => a.energy === actFilterEnergy);
+      syncSessionDoneKey();
+      let filtered = actOnlyMatched && latest
+        ? getMatchingActivities(actFilterLoc, latest, false).list
+        : getAllActivities().filter(function(a){ return sessionDoneActIds.indexOf(a.id) < 0; });
+      if (actFilterLoc !== 'semua') filtered = filtered.filter(function(a){ return a.loc === actFilterLoc; });
+      if (actFilterEnergy !== 'semua') filtered = filtered.filter(function(a){ return a.energy === actFilterEnergy; });
 
       const grid = document.getElementById('activities-grid');
       if (filtered.length === 0) {
@@ -2062,21 +2296,33 @@
                 <span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full ${a.loc === 'rumah' ? 'bg-[#F6DA6E]' : 'bg-[#9FB5EA]'}">${a.loc === 'rumah' ? 'Di Rumah' : 'Keluar Rumah'}</span>
                 <span class="text-[11px] font-semibold text-[#66635B]">${a.duration} • Energi ${a.energy}</span>
               </div>
-              <div class="text-sm font-extrabold">${a.title}</div>
-              <div class="text-xs text-[#66635B] mt-1 leading-relaxed">${a.desc}</div>
-              ${a.why ? `<div class="text-[11px] font-medium text-[#141414]/80 mt-2 pt-2 border-t border-black/10">💡 ${a.why}</div>` : ''}
+              <div class="flex items-start justify-between gap-2">
+                <div class="text-sm font-extrabold">${escapeHtml(a.title)}</div>
+                ${a.isCustom ? `<button type="button" data-del-custom-act="${a.id}" class="text-[#9A9891] hover:text-[#B43825] p-0.5 shrink-0" title="Hapus ide sendiri"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+              </div>
+              <div class="text-xs text-[#66635B] mt-1 leading-relaxed">${escapeHtml(a.desc)}</div>
+              ${a.why ? `<div class="text-[11px] font-medium text-[#141414]/80 mt-2 pt-2 border-t border-black/10">💡 ${escapeHtml(a.why)}</div>` : ''}
             </div>
             <button data-do-act="${a.id}" class="pill-btn w-full py-2 bg-[#141414] text-white text-xs hover:bg-[#2E2E2B]">Sudah Dilakukan</button>
           </div>`).join('');
         grid.querySelectorAll('[data-do-act]').forEach(b => {
           b.addEventListener('click', function() {
-            var act = ACTIVITIES_DB.find(function(x){ return x.id === b.getAttribute('data-do-act'); });
+            var act = getAllActivities().find(function(x){ return x.id === b.getAttribute('data-do-act'); });
             if (!act) return;
             openReflectModal(act, b);
           });
         });
       }
 
+        grid.querySelectorAll('[data-del-custom-act]').forEach(function(b) {
+          b.addEventListener('click', function() {
+            var cid = b.getAttribute('data-del-custom-act');
+            state.customActivities = (state.customActivities || []).filter(function(x){ return x.id !== cid; });
+            saveState();
+            renderActivitiesView();
+            showToast('Aktivitas buatan sendiri dihapus');
+          });
+        });
       const doneEl = document.getElementById('completed-activities-list');
       const todayDone = state.completedActivities.filter(x => x.date === todayISO());
       doneEl.innerHTML = todayDone.length === 0
@@ -2086,8 +2332,16 @@
             var refBg = x.reflection === 'lebih_tenang' ? '#E1F1EB' : (x.reflection === 'masih_berat' ? '#FDE4E1' : '#ECE7DB');
             var badge = refTxt ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ml-1.5" style="background:' + refBg + ';">' + refTxt + '</span>' : '';
             var noteHtml = x.note ? '<div class="text-[11px] text-[#555] mt-1">"' + escapeHtml(x.note) + '"</div>' : '';
-            return '<div class="p-3 rounded-xl bg-[#F6F2E9] text-xs"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><strong>' + escapeHtml(x.title) + '</strong> (' + (x.loc === 'rumah' ? 'Di rumah' : 'Keluar') + ')' + badge + '</div><div class="flex items-center gap-1.5 shrink-0"><span class="text-[#66635B]">' + x.time + '</span><button type="button" data-del-act="' + x.id + '" class="text-[#9A9891] hover:text-[#B43825] p-0.5" title="Hapus & cari ide lain"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div></div>' + noteHtml + '</div>';
+            return '<div class="p-3 rounded-xl bg-[#F6F2E9] text-xs"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><strong>' + escapeHtml(x.title) + '</strong> (' + (x.loc === 'rumah' ? 'Di rumah' : 'Keluar') + ')' + badge + '</div><div class="flex items-center gap-1.5 shrink-0"><span class="text-[#66635B]">' + x.time + '</span><button type="button" data-edit-act="' + x.id + '" class="text-[#66635B] hover:text-[#141414] p-0.5" title="Edit refleksi/catatan"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button><button type="button" data-del-act="' + x.id + '" class="text-[#9A9891] hover:text-[#B43825] p-0.5" title="Hapus & cari ide lain"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div></div>' + noteHtml + '</div>';
           }).join('');
+      doneEl.querySelectorAll('[data-edit-act]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var id = btn.getAttribute('data-edit-act');
+          var entry = state.completedActivities.find(function(x){ return x.id === id; });
+          if (!entry) return;
+          openReflectModal({ title: entry.title, loc: entry.loc, id: entry.actId || '' }, null, entry);
+        });
+      });
       doneEl.querySelectorAll('[data-del-act]').forEach(function(btn) {
         btn.addEventListener('click', function() {
           var id = btn.getAttribute('data-del-act');
@@ -2159,7 +2413,7 @@
       document.getElementById('rep-med-adherence').textContent = totalLogged > 0 ? `${Math.round((taken / totalLogged) * 100)}%` : '-%';
 
       // Most vulnerable hour
-      const heavy = checkins.filter(c => ['takut', 'sedih', 'amarah', 'muak'].includes(c.coreId) && c.intensity >= 3);
+      const heavy = checkins.filter(c => ['takut', 'sedih', 'amarah', 'muak', 'buruk'].includes(c.coreId) && c.intensity >= 3);
       if (heavy.length > 0) {
         const hourMap = {};
         heavy.forEach(c => { const h = c.time.slice(0, 2); hourMap[h] = (hourMap[h] || 0) + 1; });
@@ -2208,7 +2462,7 @@
       }
 
       // --- 5 INSIGHTS (ringan & kompatibel HP lama) ---
-      var heavyIds = ['takut', 'sedih', 'amarah', 'muak'];
+      var heavyIds = ['takut', 'sedih', 'amarah', 'muak', 'buruk'];
 
       // (a) Pola 4 Blok Waktu
       var blocksDef = [
@@ -2651,8 +2905,23 @@
         if (!pendingReflectAct) { closeReflectModal(); return; }
         var note = String(document.getElementById('act-reflect-note').value || '').trim();
         var actTitle = pendingReflectAct.title;
+        if (editingDoneActId) {
+          var eIdx = state.completedActivities.findIndex(function(x){ return x.id === editingDoneActId; });
+          if (eIdx >= 0) {
+            state.completedActivities[eIdx].reflection = selReflect || '';
+            state.completedActivities[eIdx].note = note;
+            var nt = document.getElementById('act-reflect-time').value;
+            if (nt) state.completedActivities[eIdx].time = nt;
+          }
+          saveState();
+          closeReflectModal();
+          if (currentView === 'activities') renderActivitiesView();
+          showToast('Aktivitas diperbarui ✓');
+          return;
+        }
         state.completedActivities.push({
           id: 'ca_' + Date.now(),
+          actId: pendingReflectAct.id || '',
           date: todayISO(),
           time: nowTimeStr(),
           title: actTitle,
@@ -2660,6 +2929,11 @@
           reflection: selReflect || '',
           note: note
         });
+        // Hide only for this check-in session (reappears automatically on next check-in!)
+        syncSessionDoneKey();
+        if (pendingReflectAct.id && sessionDoneActIds.indexOf(pendingReflectAct.id) < 0) {
+          sessionDoneActIds.push(pendingReflectAct.id);
+        }
         saveState();
         if (pendingReflectBtn && pendingReflectBtn.hasAttribute('data-post-done')) {
           pendingReflectBtn.textContent = 'Tercatat Selesai ✓';
@@ -2667,8 +2941,10 @@
           pendingReflectBtn.classList.add('opacity-70');
         }
         closeReflectModal();
+        dashActIndex = 0;
+        if (currentView === 'dashboard') renderDashActivityCard();
         if (currentView === 'activities') renderActivitiesView();
-        showToast('"' + actTitle + '" tercatat selesai ✓');
+        showToast('"' + actTitle + '" selesai & diganti ide lain ✓');
       });
 
       // Activities filters
@@ -2693,7 +2969,7 @@
         });
       });
       document.getElementById('btn-act-random').addEventListener('click', () => {
-        const pool = ACTIVITIES_DB.filter(a => (actFilterLoc === 'semua' || a.loc === actFilterLoc) && (actFilterEnergy === 'semua' || a.energy === actFilterEnergy));
+        const pool = getAllActivities().filter(a => (actFilterLoc === 'semua' || a.loc === actFilterLoc) && (actFilterEnergy === 'semua' || a.energy === actFilterEnergy));
         if (!pool.length) return;
         const pick = pool[Math.floor(Math.random() * pool.length)];
         showToast(`Ide acak: ${pick.title} (${pick.duration})`);
@@ -2757,13 +3033,81 @@
         }
       });
 
-      document.getElementById('btn-export-json').addEventListener('click', () => {
+      function triggerBackupDownload() {
+        state.settings.lastBackupDate = todayISO();
+        saveState();
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = url; a.download = `ruangtenang-backup-${todayISO()}.json`; a.click();
+        a.href = url; a.download = 'ruangtenang-backup-' + todayISO() + '.json'; a.click();
         URL.revokeObjectURL(url);
-        showToast('Backup JSON diunduh');
+        if (currentView === 'dashboard') renderDashboard();
+        showToast('Backup JSON diunduh — simpan ke Google Drive ya!');
+      }
+      document.getElementById('btn-export-json').addEventListener('click', triggerBackupDownload);
+      document.getElementById('btn-banner-backup-now').addEventListener('click', triggerBackupDownload);
+
+      function removeExamplesOnly() {
+        var beforeC = state.checkins.length;
+        var beforeM = state.medications.length;
+        state.checkins = state.checkins.filter(function(c){ return !c.isExample; });
+        state.medications = state.medications.filter(function(m){ return !m.isExample; });
+        saveState();
+        if (currentView === 'dashboard') renderDashboard();
+        if (currentView === 'meds') renderMedsView();
+        var removed = (beforeC - state.checkins.length) + (beforeM - state.medications.length);
+        showToast(removed > 0 ? removed + ' data contoh dihapus (data aslimu aman) ✓' : 'Tidak ada data contoh tersisa');
+      }
+      document.getElementById('btn-remove-examples').addEventListener('click', removeExamplesOnly);
+      document.getElementById('btn-banner-remove-examples').addEventListener('click', removeExamplesOnly);
+
+      // Custom activity modal controls
+      var selCustomEmotions = new Set(['bahagia', 'sedih']);
+      function renderCustomActEmotions() {
+        var grid = document.getElementById('ca-emotions-grid');
+        grid.innerHTML = FEELING_WHEEL.map(function(c) {
+          var active = selCustomEmotions.has(c.id);
+          return '<button type="button" class="ca-em-btn pill-btn px-2.5 py-1 text-[11px] border ' + (active ? 'bg-[#141414] text-white border-[#141414]' : 'bg-white border-black/10 text-[#141414]') + '" data-ca-em="' + c.id + '">' + c.label + '</button>';
+        }).join('');
+        grid.querySelectorAll('[data-ca-em]').forEach(function(b) {
+          b.addEventListener('click', function() {
+            var id = b.getAttribute('data-ca-em');
+            if (selCustomEmotions.has(id)) selCustomEmotions.delete(id); else selCustomEmotions.add(id);
+            renderCustomActEmotions();
+          });
+        });
+      }
+      document.getElementById('btn-open-custom-act').addEventListener('click', function() {
+        document.getElementById('ca-title').value = '';
+        document.getElementById('ca-desc').value = '';
+        renderCustomActEmotions();
+        document.getElementById('custom-act-modal').classList.remove('hidden');
+        safeIcons();
+      });
+      document.getElementById('btn-close-custom-act').addEventListener('click', function(){ document.getElementById('custom-act-modal').classList.add('hidden'); });
+      document.getElementById('btn-cancel-custom-act').addEventListener('click', function(){ document.getElementById('custom-act-modal').classList.add('hidden'); });
+      document.getElementById('btn-save-custom-act').addEventListener('click', function() {
+        var title = String(document.getElementById('ca-title').value || '').trim();
+        var desc = String(document.getElementById('ca-desc').value || '').trim();
+        if (!title) { showToast('Tulis nama aktivitas dulu ya'); return; }
+        if (selCustomEmotions.size === 0) { showToast('Pilih minimal 1 emosi yang cocok'); return; }
+        if (!Array.isArray(state.customActivities)) state.customActivities = [];
+        state.customActivities.push({
+          id: 'cu_' + Date.now(),
+          title: title,
+          desc: desc || 'Aktivitas nyaman pilihanmu sendiri.',
+          loc: document.getElementById('ca-loc').value,
+          energy: document.getElementById('ca-energy').value,
+          duration: String(document.getElementById('ca-dur').value || '10 mnt').trim(),
+          emotions: Array.from(selCustomEmotions),
+          mids: [],
+          why: 'Ide aktivitas pribadi buatanmu sendiri.',
+          isCustom: true
+        });
+        saveState();
+        document.getElementById('custom-act-modal').classList.add('hidden');
+        renderActivitiesView();
+        showToast('"' + title + '" ditambahkan ke daftar ✓');
       });
 
       document.getElementById('input-import-json').addEventListener('change', e => {
@@ -2824,7 +3168,7 @@
         </div>`).join('');
       box.querySelectorAll('[data-post-done]').forEach(function(btn) {
         btn.addEventListener('click', function() {
-          var act = ACTIVITIES_DB.find(function(x){ return x.id === btn.getAttribute('data-post-done'); });
+          var act = getAllActivities().find(function(x){ return x.id === btn.getAttribute('data-post-done'); });
           if (!act) return;
           openReflectModal(act, btn);
         });
@@ -2840,14 +3184,23 @@
       return '';
     }
 
-    function openReflectModal(act, sourceBtn) {
+    function openReflectModal(act, sourceBtn, editEntry) {
       pendingReflectAct = act;
       pendingReflectBtn = sourceBtn || null;
-      selReflect = '';
+      editingDoneActId = editEntry ? editEntry.id : null;
+      selReflect = editEntry ? (editEntry.reflection || '') : '';
       document.getElementById('act-reflect-title').textContent = act.title;
-      document.getElementById('act-reflect-note').value = '';
+      document.getElementById('act-reflect-note').value = editEntry ? (editEntry.note || '') : '';
+      var tw = document.getElementById('act-reflect-time-wrap');
+      var ti = document.getElementById('act-reflect-time');
+      if (tw && ti) {
+        tw.classList.toggle('hidden', !editEntry);
+        ti.value = editEntry ? (editEntry.time || nowTimeStr()) : nowTimeStr();
+      }
+      document.getElementById('btn-save-reflect').textContent = editEntry ? 'Simpan Perubahan' : 'Simpan Aktivitas';
       document.querySelectorAll('.reflect-opt-btn').forEach(function(b) {
-        b.className = 'reflect-opt-btn pill-btn py-2.5 px-2 text-xs bg-white border border-black/10 text-[#141414]';
+        var active = selReflect && b.getAttribute('data-ref') === selReflect;
+        b.className = 'reflect-opt-btn pill-btn py-2.5 px-2 text-xs border ' + (active ? 'bg-[#141414] text-[#F6DA6E] border-[#141414]' : 'bg-white border-black/10 text-[#141414]');
       });
       document.getElementById('act-reflect-modal').classList.remove('hidden');
       safeIcons();
@@ -2857,6 +3210,7 @@
       document.getElementById('act-reflect-modal').classList.add('hidden');
       pendingReflectAct = null;
       pendingReflectBtn = null;
+      editingDoneActId = null;
       selReflect = '';
     }
 
@@ -2924,6 +3278,97 @@
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
     });
+  </script>
+
+  <!-- v13: Tombol Mengambang Tulis Bebas -->
+  <button type="button" id="btn-fab-journal" class="fab-journal" aria-label="Tulis Catatan Bebas" title="Tulis Catatan Bebas" onclick="openJournalModal()">
+    &#9998;
+  </button>
+
+  <!-- v13: Pop-up Modal Catatan Bebas -->
+  <div id="journal-modal" class="journal-modal-overlay" onclick="if(event.target === this) closeJournalModal()">
+    <div class="journal-modal-box">
+      <h3 style="margin:0 0 4px 0;font-size:16px;font-weight:700;color:#292524;">Catatan Bebas</h3>
+      <p style="margin:0 0 10px 0;font-size:12px;color:#57534E;">Tumpahkan pikiran tanpa perlu memilih emosi atau tag konteks.</p>
+      <textarea id="journal-input" rows="4" placeholder="Tulis apa saja yang lagi kamu rasakan..." style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #D6D3D1;border-radius:10px;font-size:14px;resize:vertical;color:#141414;background:#FAF9F6;"></textarea>
+      <div style="margin-top:12px;text-align:right;">
+        <button type="button" onclick="closeJournalModal()" style="padding:8px 14px;margin-right:6px;background:#E5E3DF;color:#292524;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;">Batal</button>
+        <button type="button" onclick="saveJournalEntry()" style="padding:8px 16px;background:#5C7A4A;color:#FFFFFF;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var JOURNAL_KEY = 'ruangtenang_journal_v1';
+
+    function getJournalEntries() {
+      try {
+        var raw = localStorage.getItem(JOURNAL_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function openJournalModal() {
+      var modal = document.getElementById('journal-modal');
+      var input = document.getElementById('journal-input');
+      if (modal && input) {
+        input.value = '';
+        modal.style.display = 'block';
+        try { input.focus(); } catch (e) {}
+      }
+    }
+
+    function closeJournalModal() {
+      var modal = document.getElementById('journal-modal');
+      if (modal) modal.style.display = 'none';
+    }
+
+    function saveJournalEntry() {
+      var input = document.getElementById('journal-input');
+      if (!input) return;
+      var text = (input.value || '').trim();
+      if (!text) return;
+
+      var list = getJournalEntries();
+      var now = new Date();
+      var targetDate = (typeof selectedDate === 'string' && selectedDate) ? selectedDate : (
+        now.getFullYear() + '-' +
+        String(now.getMonth() + 1).padStart(2, '0') + '-' +
+        String(now.getDate()).padStart(2, '0')
+      );
+      var timeStr = String(now.getHours()).padStart(2, '0') + ':' +
+        String(now.getMinutes()).padStart(2, '0');
+
+      list.push({
+        id: 'j_' + Date.now(),
+        date: targetDate,
+        time: timeStr,
+        text: text
+      });
+
+      try {
+        localStorage.setItem(JOURNAL_KEY, JSON.stringify(list));
+      } catch (e) {}
+      closeJournalModal();
+      if (typeof renderDashboard === 'function') {
+        try { renderDashboard(); } catch (e) {}
+      }
+      if (typeof showToast === 'function') {
+        try { showToast('Catatan bebas tersimpan'); } catch (e) {}
+      }
+    }
+
+    function deleteJournalEntry(id) {
+      var list = getJournalEntries().filter(function(item) { return item.id !== id; });
+      try {
+        localStorage.setItem(JOURNAL_KEY, JSON.stringify(list));
+      } catch (e) {}
+      if (typeof renderDashboard === 'function') {
+        try { renderDashboard(); } catch (e) {}
+      }
+    }
   </script>
 </body>
 </html>
